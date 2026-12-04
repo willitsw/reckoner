@@ -124,6 +124,10 @@ vendor SDK.
 - Metrics can be filtered by hobby wedge.
 - Definitions are documented next to the dashboard or in this doc.
 
+**Delivered:** [`activation-dashboard.md`](./activation-dashboard.md) (definitions,
+event→funnel map, hobby/channel filters, vendor + SQL sketches) and pure report
+helpers in `src/domain/activation-dashboard.ts`.
+
 ### METRICS-006: Add privacy and consent notes
 
 **Goal:** Keep tracking understandable and proportional before expanding
