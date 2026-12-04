@@ -279,6 +279,9 @@ port. Opt-in only (not auto-seeded for new accounts). No marketplace yet
 
 **Goal:** Turn useful processes into acquisition assets.
 
+**Design:** [`template-sharing.md`](./template-sharing.md) (bead
+`reckoner-8dw.13`).
+
 **Scope:**
 
 - Define what a public shared process page should show.
@@ -291,3 +294,9 @@ port. Opt-in only (not auto-seeded for new accounts). No marketplace yet
 - Shared templates can be viewed without exposing private user content.
 - Importing a template is measurable by `template_imported`.
 - The loop supports community posts and search-friendly pages.
+
+**Implementation follow-ons** (see design doc): `reckoner-8dw.14` SharedTemplate
+port + memory adapter; `reckoner-8dw.15` public snapshot schema/RLS;
+`reckoner-8dw.16` official seed slugs; `reckoner-8dw.17` public `/t/...` page +
+`template_viewed`; `reckoner-8dw.18` import + `template_imported`;
+`reckoner-8dw.19` in-app publish confirmation UI.
