@@ -193,7 +193,11 @@ export default function SignInScreen() {
           />
         ) : null}
 
-        {notice ? <Text style={[styles.notice, { color: colors.text }]}>{notice}</Text> : null}
+        {notice ? (
+          <Text testID="sign-in-notice" style={[styles.notice, { color: colors.text }]}>
+            {notice}
+          </Text>
+        ) : null}
         {error || callbackError ? (
           <Text testID="sign-in-error" style={styles.error}>
             {error ?? callbackError}

@@ -24,7 +24,8 @@ export default function ResetPasswordScreen() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const canSubmit = Boolean(password) && password === confirm && !busy;
+  // Allow submit when both fields are filled so mismatch can surface the error.
+  const canSubmit = Boolean(password) && Boolean(confirm) && !busy;
 
   async function onSubmit() {
     setError(null);
@@ -43,13 +44,19 @@ export default function ResetPasswordScreen() {
 
   if (!loading && !session) {
     return (
-      <View style={[styles.screen, { backgroundColor: colors.background }]}>
+      <View
+        testID="reset-password-screen"
+        style={[styles.screen, { backgroundColor: colors.background }]}>
         <View style={styles.inner}>
           <Text style={[styles.brand, { color: colors.text }]}>Reset password</Text>
-          <Text style={[styles.lede, { color: colors.textSecondary }]}>
-            {callbackError ?? 'This reset link is invalid or expired. Request a new one and open it on this device.'}
+          <Text
+            testID="reset-password-invalid"
+            style={[styles.lede, { color: colors.textSecondary }]}>
+            {callbackError ??
+              'This reset link is invalid or expired. Request a new one and open it on this device.'}
           </Text>
           <Pressable
+            testID="reset-password-back"
             onPress={() => router.replace('/sign-in')}
             style={({ pressed }) => [
               styles.primary,
@@ -64,6 +71,7 @@ export default function ResetPasswordScreen() {
 
   return (
     <KeyboardAvoidingView
+      testID="reset-password-screen"
       style={[styles.screen, { backgroundColor: colors.background }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={styles.inner}>
@@ -72,25 +80,38 @@ export default function ResetPasswordScreen() {
           This replaces the password on your account.
         </Text>
         <TextInput
+          testID="reset-password-password"
           value={password}
           onChangeText={setPassword}
           placeholder="New password"
           placeholderTextColor={colors.textSecondary}
           secureTextEntry
           textContentType="newPassword"
-          style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.border, color: colors.text }]}
+          style={[
+            styles.input,
+            { backgroundColor: colors.surface, borderColor: colors.border, color: colors.text },
+          ]}
         />
         <TextInput
+          testID="reset-password-confirm"
           value={confirm}
           onChangeText={setConfirm}
           placeholder="Confirm password"
           placeholderTextColor={colors.textSecondary}
           secureTextEntry
           textContentType="newPassword"
-          style={[styles.input, { backgroundColor: colors.surface, borderColor: colors.border, color: colors.text }]}
+          style={[
+            styles.input,
+            { backgroundColor: colors.surface, borderColor: colors.border, color: colors.text },
+          ]}
         />
-        {error ? <Text style={styles.error}>{error}</Text> : null}
+        {error ? (
+          <Text testID="reset-password-error" style={styles.error}>
+            {error}
+          </Text>
+        ) : null}
         <Pressable
+          testID="reset-password-submit"
           onPress={() => void onSubmit()}
           disabled={!canSubmit}
           style={({ pressed }) => [

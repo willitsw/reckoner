@@ -311,7 +311,11 @@ export default function ProcessDetailScreen() {
           </Pressable>
         </View>
 
-        {error ? <Text style={[styles.error, { color: colors.danger }]}>{error}</Text> : null}
+        {error ? (
+          <Text testID="process-error" style={[styles.error, { color: colors.danger }]}>
+            {error}
+          </Text>
+        ) : null}
 
         <View style={styles.deleteBlock}>
           {confirmingDelete ? (
@@ -433,6 +437,8 @@ function StepCard({
           return (
             <Pressable
               key={option.kind}
+              testID={`step-kind-${step.id}-${option.kind}`}
+              accessibilityState={{ selected }}
               onPress={() => onChange({ kind: option.kind })}
               style={[
                 styles.kind,
@@ -462,6 +468,7 @@ function StepCard({
         style={[styles.bodyInput, { color: colors.text, borderBottomColor: colors.border }]}
       />
       <TextInput
+        testID={`step-notes-${step.id}`}
         value={notes}
         onChangeText={(next) => {
           notesRef.current = next;
@@ -473,6 +480,7 @@ function StepCard({
         style={[styles.field, { color: colors.text, borderColor: colors.border }]}
       />
       <TextInput
+        testID={`step-url-${step.id}`}
         value={url}
         onChangeText={(next) => {
           urlRef.current = next;
@@ -519,7 +527,9 @@ function StepCard({
 
       <View style={styles.stepActions}>
         {step.kind === 'action' ? (
-          <Pressable onPress={() => onChange({ optional: !step.optional })}>
+          <Pressable
+            testID={`step-optional-${step.id}`}
+            onPress={() => onChange({ optional: !step.optional })}>
             <Text style={{ color: colors.tint, fontWeight: '600' }}>
               {step.optional ? 'Optional' : 'Required'}
             </Text>
@@ -528,12 +538,18 @@ function StepCard({
           <View />
         )}
         <View style={styles.stepActions}>
-          <Pressable disabled={index === 0} onPress={() => onMove(index - 1)}>
+          <Pressable
+            testID={`step-up-${step.id}`}
+            disabled={index === 0}
+            onPress={() => onMove(index - 1)}>
             <Text style={{ color: index === 0 ? colors.border : colors.textSecondary, fontWeight: '600' }}>
               Up
             </Text>
           </Pressable>
-          <Pressable disabled={index === total - 1} onPress={() => onMove(index + 1)}>
+          <Pressable
+            testID={`step-down-${step.id}`}
+            disabled={index === total - 1}
+            onPress={() => onMove(index + 1)}>
             <Text
               style={{
                 color: index === total - 1 ? colors.border : colors.textSecondary,
@@ -542,7 +558,7 @@ function StepCard({
               Down
             </Text>
           </Pressable>
-          <Pressable onPress={onDelete}>
+          <Pressable testID={`step-remove-${step.id}`} onPress={onDelete}>
             <Text style={{ color: colors.danger, fontWeight: '600' }}>Remove</Text>
           </Pressable>
         </View>

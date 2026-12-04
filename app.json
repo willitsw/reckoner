@@ -10,6 +10,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.reckoner.app",
+      "usesAppleSignIn": true,
       "infoPlist": {
         "NSFaceIDUsageDescription": "Reckoner uses Face ID to unlock the app on this device.",
         "NSPhotoLibraryUsageDescription": "Reckoner attaches photos to your how-to steps.",
@@ -43,6 +44,7 @@
       ],
       "expo-secure-store",
       "expo-local-authentication",
+      "expo-apple-authentication",
       [
         "expo-image-picker",
         {
