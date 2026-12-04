@@ -24,6 +24,9 @@ text in analytics props.
 - `SharedTemplatePort` — `src/ports/shared-template.ts`
 - Memory adapter — `src/adapters/memory/shared-template.ts` (`seedPublished` for tests/E2E)
 - Wired in `src/di/container.ts` as `sharedTemplate`
+- Official seeds — `src/dev/official-shared-templates.ts` (photography / cycling /
+  3d_printing, attribution Reckoner); DI calls `seedOfficialSharedTemplates`
+- Optional SQL — `supabase/seed/official_shared_templates.sql`
 - `pendingTemplateImport` — device-local opaque `template_id` (+ optional allowlisted
   category) across early-access/auth. Local adapter:
   `src/adapters/local/pending-template-import.ts`

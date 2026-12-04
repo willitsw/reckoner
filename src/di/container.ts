@@ -18,6 +18,7 @@ import {
   createMemorySharedTemplateAdapter,
   type MemorySharedTemplateAdapter,
 } from '@/src/adapters/memory/shared-template';
+import { seedOfficialSharedTemplates } from '@/src/dev/official-shared-templates';
 import {
   createPowerSyncLibrary,
   createSupabasePowerSyncConnector,
@@ -175,10 +176,12 @@ export function getContainer(): AppContainer {
   // Device-local UTM/hobby handoff for METRICS-004 (joins to activation later).
   const growthAttribution: GrowthAttributionPort = createLocalGrowthAttributionStore();
 
-  // Public template snapshots (GROWTH-007). Memory until schema/adapter beads land.
+  // Public template snapshots (GROWTH-007). Memory until a Supabase adapter lands.
+  // Official launch niches are seeded offline so `/t/...` works without E2E.
   const sharedTemplate: MemorySharedTemplateAdapter = createMemorySharedTemplateAdapter({
     processes,
   });
+  seedOfficialSharedTemplates(sharedTemplate);
 
   // Signed-out CTA → early-access/auth → import resume (opaque id only).
   const pendingTemplateImport = createLocalPendingTemplateImportStore();

@@ -168,10 +168,19 @@ Community post / search / shared URL
 
 ### Official seed templates
 
-Curated launch specs (`LAUNCH_TEMPLATES`) should become publishable official
-snapshots with stable slugs so community posts can link to `/t/...` instead of
-only `/early-access`. Until public pages ship, posts keep linking to early
-access; updating post CTAs is a follow-on content bead.
+Curated launch specs (`LAUNCH_TEMPLATES`) are published as official Reckoner
+snapshots with stable slugs (`src/dev/official-shared-templates.ts`):
+
+| Category | Slug | Path |
+| --- | --- | --- |
+| photography | `camera-bag-pack-out` | `/t/photography/camera-bag-pack-out` |
+| cycling | `bike-tune-up` | `/t/cycling/bike-tune-up` |
+| 3d_printing | `printer-maintenance` | `/t/3d-printing/printer-maintenance` |
+
+Attribution `source=Reckoner` / `attributionName` **Reckoner**. Community post
+drafts link these paths as the primary CTA (early-access remains fallback).
+Offline: `seedOfficialSharedTemplates` on the memory adapter (wired in DI).
+Optional DB: `supabase/seed/official_shared_templates.sql`.
 
 ## Creator attribution
 
@@ -231,7 +240,7 @@ calls the port. App import CTA uses the same port after auth.
 
 | Need | Design support |
 | --- | --- |
-| Useful-template-first posts | Posts link to `/t/{category}/{slug}` as the primary URL; early-access remains fallback until pages exist |
+| Useful-template-first posts | Posts link to `/t/{category}/{slug}` as the primary URL; `/early-access` remains a secondary fallback |
 | Search-friendly pages | Stable slugs, real HTML title/description, indexable step outline text |
 | Social previews | OG title = template title; OG description = public summary; brand image — no private media |
 | Niche wedges | Category segment in the path matches photography / cycling / 3d_printing launch wedges |

@@ -202,22 +202,23 @@ describe('DI container wiring', () => {
 
   it('wires sharedTemplate memory snapshots for public pages', async () => {
     const container = getContainer();
-    const seeded = (
-      container.sharedTemplate as import('../src/adapters/memory/shared-template').MemorySharedTemplateAdapter
-    ).seedPublished({
-      category: 'photography',
-      slug: 'camera-bag-pack-out',
-      attributionName: 'Reckoner',
-      title: 'Camera bag pack-out',
-      notes: 'Starter pack-out',
-    });
+    // Official launch niches are seeded in DI (reckoner-8dw.16).
     const loaded = await container.sharedTemplate.getBySlug(
       'photography',
       'camera-bag-pack-out',
     );
-    assert.equal(loaded?.id, seeded.id);
-    assert.equal(loaded?.title, 'Camera bag pack-out');
+    assert.ok(loaded);
+    assert.equal(loaded.title, 'Camera bag pack-out');
+    assert.equal(loaded.attributionName, 'Reckoner');
     assert.equal(JSON.stringify(loaded).includes('publisherUserId'), false);
+
+    const bike = await container.sharedTemplate.getBySlug('cycling', 'bike-tune-up');
+    assert.equal(bike?.attributionName, 'Reckoner');
+    const printer = await container.sharedTemplate.getBySlug(
+      '3d_printing',
+      'printer-maintenance',
+    );
+    assert.equal(printer?.title, '3D printer maintenance');
   });
 
   it('wires sharedTemplate memory adapter for publish confirmation', async () => {
