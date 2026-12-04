@@ -250,6 +250,22 @@ describe('DI container wiring', () => {
     assert.equal(await container.sharedTemplate.getBySourceProcess(process.id, session.user.id), null);
   });
 
+  it('wires pendingTemplateImport store for opaque auth handoff', async () => {
+    memoryStorage.map.clear();
+    const container = getContainer();
+    await container.pendingTemplateImport.save({
+      templateId: 'tmpl_handoff_1',
+      category: 'cycling',
+      savedAt: '2026-12-04T22:10:00.000Z',
+    });
+    const loaded = await container.pendingTemplateImport.load();
+    assert.equal(loaded?.templateId, 'tmpl_handoff_1');
+    assert.equal(loaded?.category, 'cycling');
+    assert.equal(JSON.stringify(loaded).includes('title'), false);
+    await container.pendingTemplateImport.clear();
+    assert.equal(await container.pendingTemplateImport.load(), null);
+  });
+
   it('uses memory process/run adapters when only PowerSync URL is set', async () => {
     setPowerSyncUrl();
     const container = getContainer();

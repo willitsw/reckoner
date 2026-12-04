@@ -14,6 +14,8 @@ import { Text } from '@/components/Themed';
 import { getContainer } from '@/src/di/container';
 import { E2E_SHARED_TEMPLATE_SEEDED_EVENT } from '@/src/di/e2e-online-seam';
 import { getOrCreateAnonymousId } from '@/src/modules/analytics/anonymous-id';
+import { useSession } from '@/src/modules/auth/session-context';
+import { importPublicTemplate } from '@/src/modules/shared-template/import-public-template';
 import { parseTemplateCategoryParam } from '@/src/modules/shared-template/parse-category';
 import {
   buildPublicTemplateMetaDescription,
@@ -24,6 +26,9 @@ import type {
   PublicTemplateProcess,
   PublicTemplateStep,
 } from '@/src/ports/shared-template';
+
+/** Session ledger so remounts do not re-emit import analytics for the same result. */
+const importLedger = new Set<string>();
 
 const INK = '#0C1A17';
 const MIST = '#E8F2EE';
@@ -112,20 +117,25 @@ function Outline({
 export default function PublicTemplateScreen() {
   const params = useLocalSearchParams<{ category?: string; slug?: string }>();
   const router = useRouter();
+  const { session } = useSession();
   const categoryParam = firstParam(params.category);
   const slugParam = firstParam(params.slug);
   const category = useMemo(() => parseTemplateCategoryParam(categoryParam), [categoryParam]);
 
-  const { sharedTemplate, analytics } = useMemo(() => {
+  const { sharedTemplate, analytics, processes, pendingTemplateImport } = useMemo(() => {
     const container = getContainer();
     return {
       sharedTemplate: container.sharedTemplate,
       analytics: container.analytics,
+      processes: container.processes,
+      pendingTemplateImport: container.pendingTemplateImport,
     };
   }, []);
 
   const [template, setTemplate] = useState<PublicSharedTemplate | null>(null);
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'missing'>('loading');
+  const [importBusy, setImportBusy] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
 
   const heroOpacity = useRef(new Animated.Value(0)).current;
   const heroShift = useRef(new Animated.Value(16)).current;
@@ -214,14 +224,52 @@ export default function PublicTemplateScreen() {
 
   const metaDescription = template ? buildPublicTemplateMetaDescription(template) : 'Reckoner template';
   const pageTitle = template ? `${template.title} · Reckoner` : 'Template · Reckoner';
+  const signedIn = Boolean(session?.user?.id);
 
-  function onImportCta() {
-    const templateId = template?.id;
+  async function onImportCta() {
+    if (!template) return;
+    setImportError(null);
+
+    // Signed-in: import snapshot into the importer's library (measurable).
+    if (session?.user?.id) {
+      setImportBusy(true);
+      try {
+        const result = await importPublicTemplate({
+          sharedTemplate,
+          analytics,
+          processes,
+          templateId: template.id,
+          ownerId: session.user.id,
+          templateCategory: template.category,
+          hasNestedInclude: template.hasNestedInclude,
+          importLedger,
+        });
+        await pendingTemplateImport.clear();
+        router.replace(`/process/${result.rootProcessId}`);
+      } catch (err) {
+        setImportError(err instanceof Error ? err.message : 'Could not import this template.');
+      } finally {
+        setImportBusy(false);
+      }
+      return;
+    }
+
+    // Signed-out: store opaque template_id across early-access/auth (never checklist body).
+    try {
+      await pendingTemplateImport.save({
+        templateId: template.id,
+        category: template.category,
+        savedAt: new Date().toISOString(),
+      });
+    } catch {
+      // Query-string handoff below is the fallback if local storage fails.
+    }
+
     router.push({
       pathname: '/early-access',
       params: {
         source: 'public_template',
-        ...(templateId ? { template_id: templateId } : {}),
+        template_id: template.id,
       },
     });
   }
@@ -295,13 +343,29 @@ export default function PublicTemplateScreen() {
               </Text>
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Import to Reckoner"
-                onPress={onImportCta}
-                style={styles.primaryCta}
+                accessibilityLabel={
+                  signedIn ? 'Import to my library' : 'Import to Reckoner'
+                }
+                disabled={importBusy}
+                onPress={() => {
+                  void onImportCta();
+                }}
+                style={[styles.primaryCta, importBusy && styles.primaryCtaDisabled]}
                 testID="public-template-cta"
               >
-                <Text style={styles.primaryCtaLabel}>Import to Reckoner</Text>
+                <Text style={styles.primaryCtaLabel}>
+                  {importBusy
+                    ? 'Importing…'
+                    : signedIn
+                      ? 'Import to my library'
+                      : 'Import to Reckoner'}
+                </Text>
               </Pressable>
+              {importError ? (
+                <Text style={styles.importError} testID="public-template-import-error">
+                  {importError}
+                </Text>
+              ) : null}
             </Animated.View>
 
             <Animated.View style={{ opacity: outlineOpacity }}>
@@ -421,6 +485,14 @@ const styles = StyleSheet.create({
     color: '#F4FBF8',
     fontSize: 16,
     fontWeight: '700',
+  },
+  primaryCtaDisabled: {
+    opacity: 0.7,
+  },
+  importError: {
+    color: '#A33B2B',
+    fontSize: 14,
+    marginTop: 4,
   },
   secondaryCta: {
     alignSelf: 'flex-start',

@@ -1,5 +1,6 @@
 import FontAwesome from '@expo/vector-icons/FontAwesome';
-import { useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useMemo, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -13,9 +14,15 @@ import { Text } from '@/components/Themed';
 import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
 import { DEMO_EMAIL, DEMO_PASSWORD } from '@/src/dev/demo-credentials';
+import { getContainer } from '@/src/di/container';
 import { oauthProvidersForPlatform } from '@/src/modules/auth/oauth-providers';
 import { useSession } from '@/src/modules/auth/session-context';
 import type { OAuthProvider } from '@/src/ports/auth';
+
+function firstParam(value: string | string[] | undefined): string | undefined {
+  if (Array.isArray(value)) return value[0];
+  return value;
+}
 
 type Mode = 'sign-in' | 'sign-up' | 'forgot';
 
@@ -32,6 +39,12 @@ const PROVIDER_ICONS: Record<OAuthProvider, 'google' | 'apple'> = {
 export default function SignInScreen() {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
+  const params = useLocalSearchParams<{ template_id?: string | string[] }>();
+  const pendingTemplateId = firstParam(params.template_id)?.trim();
+  const pendingTemplateImport = useMemo(
+    () => getContainer().pendingTemplateImport,
+    [],
+  );
   const {
     signInWithPassword,
     signUpWithPassword,
@@ -45,6 +58,15 @@ export default function SignInScreen() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  // Opaque template_id from public-page / early-access handoff (never checklist body).
+  useEffect(() => {
+    if (!pendingTemplateId) return;
+    void pendingTemplateImport.save({
+      templateId: pendingTemplateId,
+      savedAt: new Date().toISOString(),
+    });
+  }, [pendingTemplateId, pendingTemplateImport]);
 
   const oauthProviders = mode === 'sign-in' ? oauthProvidersForPlatform(Platform.OS) : [];
 
