@@ -192,6 +192,17 @@ function createTestDeps(overrides: {
       createURL: (path) => `reckoner://${path.replace(/^\//, '')}`,
     },
     webBrowser,
+    // AuthPort suite exercises the WebBrowser path; native Apple is covered in
+    // tests/native-apple-sign-in.test.ts. Mark native unavailable so Apple on
+    // iOS falls through to the browser OAuth flow under test.
+    appleAuth: overrides.appleAuth ?? {
+      isAvailableAsync: async () => false,
+      signInAsync: async () => {
+        throw new Error('native Apple should not run in AuthPort browser tests');
+      },
+    },
+    createNonce: overrides.createNonce,
+    hashNonce: overrides.hashNonce,
     browserCalls,
   };
 }
