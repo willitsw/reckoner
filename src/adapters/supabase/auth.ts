@@ -147,9 +147,11 @@ export function createSupabaseAuthAdapter(
   const platform = options.platform ?? defaultPlatform();
   const linking = options.linking ?? defaultLinking();
   const webBrowser = options.webBrowser ?? defaultWebBrowser();
-  const appleAuth = options.appleAuth ?? defaultAppleAuth();
   const createNonce = options.createNonce ?? defaultCreateNonce;
   const hashNonce = options.hashNonce ?? defaultHashNonce;
+  // Resolve native Apple only when the iOS Apple path runs so Node AuthPort
+  // tests that inject Platform/Linking/WebBrowser never load Expo Apple modules.
+  const resolveAppleAuth = () => options.appleAuth ?? defaultAppleAuth();
 
   webBrowser.maybeCompleteAuthSession();
 
@@ -257,7 +259,7 @@ export function createSupabaseAuthAdapter(
 
       if (provider === 'apple' && platform.OS === 'ios') {
         const nativeResult = await completeNativeAppleSignIn({
-          appleAuth,
+          appleAuth: resolveAppleAuth(),
           createNonce,
           hashNonce,
           exchangeIdToken: async ({ token, nonce }) => {
