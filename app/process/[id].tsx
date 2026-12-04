@@ -210,7 +210,9 @@ export default function ProcessDetailScreen() {
               </Pressable>
               <Pressable
                 testID="process-publish"
-                onPress={() => router.push(`/publish/${process.id}`)}
+                onPress={() =>
+                  router.push({ pathname: '/publish/[id]', params: { id: process.id } })
+                }
                 style={({ pressed }) => [
                   styles.tool,
                   { borderColor: colors.border, opacity: pressed ? 0.7 : 1 },
