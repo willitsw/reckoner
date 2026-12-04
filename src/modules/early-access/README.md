@@ -1,0 +1,52 @@
+# Early-access waitlist (GROWTH-001)
+
+Public landing route: `/early-access` (Expo Router web). Collects email, primary
+hobby, and the recurring checklist the visitor wants. Captures optional
+`source` / `utm_*` query params for METRICS-004 (`reckoner-8dw.4`).
+
+## Ports over vendors
+
+| Piece | Role |
+|-------|------|
+| `src/ports/early-access-signup.ts` | `EarlyAccessSignupPort` |
+| `src/adapters/memory/early-access-signup.ts` | Tests / local UI without an API URL |
+| `src/adapters/http/early-access-signup.ts` | Browser POST to the submit URL |
+| `scripts/lib/early-access-jsonl.ts` | Append-only JSONL used by the in-repo API (Node-only) |
+| `scripts/early-access-api.ts` | Thin Node HTTP server |
+
+Composition is in `src/di/container.ts`: when
+`EXPO_PUBLIC_EARLY_ACCESS_SUBMIT_URL` is set, the app uses the HTTP adapter;
+otherwise memory (UI still works; submissions stay in-process only).
+
+## Run the in-repo API
+
+```bash
+npx tsx scripts/early-access-api.ts
+# → http://localhost:8787/api/early-access
+# writes data/early-access-signups.jsonl (gitignored)
+```
+
+In `.env`:
+
+```bash
+EXPO_PUBLIC_EARLY_ACCESS_SUBMIT_URL=http://localhost:8787/api/early-access
+```
+
+Then `npm run web` and open `/early-access?utm_source=reddit&utm_campaign=bike`.
+
+Optional env for the API process:
+
+- `EARLY_ACCESS_API_PORT` (default `8787`)
+- `EARLY_ACCESS_SIGNUPS_PATH` (default `data/early-access-signups.jsonl`)
+
+## Attribution hook (METRICS-004)
+
+Landing reads `source`, `utm_source`, `utm_medium`, `utm_campaign`, and
+`utm_content` from the URL and stores them on each submission. Missing
+attribution is stored as `source: "unknown"` — never as an error.
+
+## Out-of-band alternative
+
+Any HTTPS endpoint that accepts the same JSON body can be used by setting
+`EXPO_PUBLIC_EARLY_ACCESS_SUBMIT_URL`. Keep the port boundary; do not call a
+vendor SDK from the landing screen.

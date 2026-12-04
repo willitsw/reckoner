@@ -6,5 +6,5 @@
     "module": "ESNext",
     "moduleResolution": "bundler"
   },
-  "include": ["./**/*.ts", "../src/dev/**/*.ts"]
+  "include": ["./**/*.ts", "../src/dev/**/*.ts", "../src/ports/early-access-signup.ts", "../src/domain/early-access.ts"]
 }

@@ -37,6 +37,9 @@ yarn-error.*
 .env
 .env*.local
 
+# Early-access waitlist JSONL (local API)
+/data/
+
 # typescript
 *.tsbuildinfo
 

@@ -1,8 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { createExpoBiometricAdapter } from '@/src/adapters/expo/biometric';
+import { createHttpEarlyAccessSignupAdapter } from '@/src/adapters/http/early-access-signup';
 import { createMemoryAccountAdapter } from '@/src/adapters/memory/account';
 import { createMemoryAuthAdapter } from '@/src/adapters/memory/auth';
+import { createMemoryEarlyAccessSignupAdapter } from '@/src/adapters/memory/early-access-signup';
 import { createAlwaysFreeEntitlement } from '@/src/adapters/memory/entitlement';
 import { createMemoryMediaUploadQueue } from '@/src/adapters/memory/media-upload-queue';
 import { createMemoryLibrary } from '@/src/adapters/memory/process-repository';
@@ -24,6 +26,7 @@ import { withLocalWipe, withSignOutLocalWipe } from '@/src/modules/account/with-
 import type { AccountPort } from '@/src/ports/account';
 import type { AuthPort } from '@/src/ports/auth';
 import type { BiometricPort } from '@/src/ports/biometric';
+import type { EarlyAccessSignupPort } from '@/src/ports/early-access-signup';
 import type { EntitlementPort } from '@/src/ports/entitlement';
 import type { MediaRepository } from '@/src/ports/media-repository';
 import type { MediaUploadQueue } from '@/src/ports/media-upload-queue';
@@ -40,6 +43,8 @@ export type AppContainer = {
   /** Device-local pending uploads; drain uses online MediaRepository when configured. */
   mediaUploadQueue: MediaUploadQueue;
   entitlements: EntitlementPort;
+  /** Early-access waitlist (landing page). HTTP when submit URL is set; else memory. */
+  earlyAccess: EarlyAccessSignupPort;
   /** True when Supabase env is present. */
   supabaseConfigured: boolean;
   /** True when PowerSync + Supabase env select the sync process/run adapters. */
@@ -116,6 +121,11 @@ export function getContainer(): AppContainer {
 
   const wipeExtras = [mediaUploadQueue];
 
+  const earlyAccessSubmitUrl = process.env.EXPO_PUBLIC_EARLY_ACCESS_SUBMIT_URL?.trim();
+  const earlyAccess: EarlyAccessSignupPort = earlyAccessSubmitUrl
+    ? createHttpEarlyAccessSignupAdapter({ submitUrl: earlyAccessSubmitUrl })
+    : createMemoryEarlyAccessSignupAdapter();
+
   container = {
     auth: withSignOutLocalWipe(auth, processes, wipeExtras),
     account: withLocalWipe(account, processes, wipeExtras),
@@ -125,6 +135,7 @@ export function getContainer(): AppContainer {
     media: memory.media,
     mediaUploadQueue,
     entitlements: createAlwaysFreeEntitlement(),
+    earlyAccess,
     supabaseConfigured: supabase !== null,
     powerSyncConfigured,
   };
