@@ -73,6 +73,16 @@ Maestro: `e2e/maestro/search.yaml`, `e2e/maestro/pin.yaml`
 Playwright: `e2e/web/nested-run.spec.ts` (include + nested run)  
 Maestro: `e2e/maestro/include.yaml`, `e2e/maestro/nested-run.yaml`
 
+## Account
+
+- Display name save / clear / too-long error; Save only when dirty
+- Password mismatch, wrong current password, successful update
+- Delete confirm → signed out; Keep account backs out
+- Plan / Member since / User ID; Face ID unavailable copy on web (no toggle)
+
+Playwright: `e2e/web/account.spec.ts` (memory auth)  
+Maestro: `e2e/maestro/account.yaml` — memory-auth build only (`npm run ios:maestro`); do not run against the seeded Supabase demo user
+
 ## Web / iOS parity checklist (v1 success criteria)
 
 Walked against shared Expo Router screens (same UI package). Intentional platform splits are not bugs.
@@ -97,7 +107,7 @@ These stay out of the green CI harness (device, OS, or cloud dependent). Follow-
 |-----|------------------|----------|
 | Definition **audio** E2E | Mic/AV cannot be stubbed in CI; UI + testIDs exist (see “Definition audio” above) | `reckoner-ws6` / play-on-run `reckoner-xer` |
 | True offline / sync / cross-device | Requires Supabase + PowerSync + network control | `reckoner-z1f` |
-| Face ID unlock path | Needs enrolled biometrics on a device; account lock toggle lacks dedicated testIDs for Maestro | `reckoner-jt4.1` |
+| Face ID unlock path | Needs enrolled biometrics on a device; lock toggle testIDs exist (`account-lock-toggle`) but unlock path is device-only | `reckoner-jt4.1` |
 | Native camera capture | Simulator/CI has no reliable camera; Camera control is iOS-only | intentional; not a web gap |
 | Sign in with Apple | Web intentionally omitted; App Store path | `reckoner-sv9`, `reckoner-1f1` |
 | Maestro in GitHub Actions | Needs simulator + app build; CI runs Playwright only | local `npm run test:e2e:maestro`; device verify `reckoner-jt4.3` |

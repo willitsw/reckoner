@@ -147,12 +147,13 @@ describe('account', () => {
 });
 
 describe('password change', () => {
-  it('requires a signed-in account and a non-empty current password', async () => {
+  it('requires a signed-in account and the current password', async () => {
     const auth = createMemoryAuthAdapter();
 
     await assert.rejects(() => auth.reauthenticate('secret'), /Sign in to confirm this account/);
     await signIn(auth);
     await assert.rejects(() => auth.reauthenticate(''), /does not match this account/);
+    await assert.rejects(() => auth.reauthenticate('wrong'), /does not match this account/);
     await auth.reauthenticate('secret');
   });
 
@@ -163,5 +164,6 @@ describe('password change', () => {
     await signIn(auth);
     await assert.rejects(() => auth.updatePassword(''), /Enter a new password/);
     await auth.updatePassword('next-secret');
+    await auth.reauthenticate('next-secret');
   });
 });
