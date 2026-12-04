@@ -203,13 +203,16 @@ export default function RunScreen() {
         {checked.size > 0 ? (
           <View style={styles.reset}>
             {confirmingReset ? (
-              <Text style={{ color: colors.textSecondary, lineHeight: 20 }}>
+              <Text
+                testID="run-start-again-confirm-copy"
+                style={{ color: colors.textSecondary, lineHeight: 20 }}>
                 Start again? Checks on this run will be cleared.
               </Text>
             ) : null}
             <View style={styles.toolbar}>
               {confirmingReset ? (
                 <Pressable
+                  testID="run-start-again-cancel"
                   onPress={() => setConfirmingReset(false)}
                   style={({ pressed }) => [
                     styles.tool,
@@ -219,6 +222,7 @@ export default function RunScreen() {
                 </Pressable>
               ) : null}
               <Pressable
+                testID="run-start-again"
                 onPress={() => {
                   if (!confirmingReset) {
                     setConfirmingReset(true);
@@ -367,7 +371,11 @@ function RunRow({
                 </Text>
               ) : null}
               {node.include?.unavailable ? (
-                <Text style={{ color: colors.textSecondary, fontSize: 13 }}>Not available</Text>
+                <Text
+                  testID={`run-include-unavailable-${node.path}`}
+                  style={{ color: colors.textSecondary, fontSize: 13 }}>
+                  Not available
+                </Text>
               ) : null}
               {node.include?.truncated ? (
                 <Text style={{ color: colors.textSecondary, fontSize: 13 }}>
