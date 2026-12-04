@@ -15,8 +15,9 @@ Related: [`marketing-plan.md`](./marketing-plan.md),
    or a concrete question about one. Do not lead with “try my app.”
 2. **Ask before you pitch.** Invite additions, corrections, and “I never pack
    that” notes. Discussion is the product research.
-3. **Soft mention only.** One short Reckoner paragraph + `/early-access` after
-   the useful content. No hard sell, no repeated bumps.
+3. **Soft mention only.** One short Reckoner paragraph + public `/t/...`
+   template link (fallback `/early-access`) after the useful content. No hard
+   sell, no repeated bumps.
 4. **Check rules every time.** Self-promo policies change. Verify the community’s
    current rules the day you post; do not rely on this doc’s last known notes.
 5. **One post per community until you have karma/trust.** Prefer answering
@@ -38,8 +39,10 @@ Copy this per community before hitting submit:
       community-specific edit of one).
 - [ ] Optional demo attached or linked only where media/self-promo rules allow —
       see [`demo-asset.md`](./demo-asset.md) (nesting storyboard).
-- [ ] Early-access URL uses UTM (or equivalent) so `METRICS-004` can attribute the
-      channel and hobby wedge.
+- [ ] Primary CTA is the public `/t/{category}/{slug}` template URL from
+      [`community-posts/`](./community-posts/); `/early-access` is secondary.
+- [ ] Early-access / template URLs use UTM (or equivalent) so `METRICS-004` can
+      attribute the channel and hobby wedge.
 - [ ] Tone matches the venue (technical vs casual; no “productivity app” framing).
 - [ ] You are prepared to reply helpfully for at least 24–48 hours.
 - [ ] Tracking row added below (or in the log table) before or right after post.

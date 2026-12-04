@@ -23,7 +23,8 @@ import {
  * - They are **not** auto-seeded for new production accounts (open question #26 /
  *   reckoner-gq3). Opt-in only: `__DEV__` "Load sample processes", or a future
  *   onboarding CTA that calls `seedLaunchTemplates`.
- * - Public template sharing / community libraries are GROWTH-007 — out of scope.
+ * - Official public snapshots (`/t/{category}/{slug}`, attribution Reckoner) are
+ *   seeded from these specs via `official-shared-templates.ts` (reckoner-8dw.16).
  */
 export const LAUNCH_TEMPLATES: readonly ProcessSpec[] = [
   {

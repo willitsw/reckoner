@@ -32,4 +32,6 @@ printers, resin workflows, and “I always skip X and regret it” notes are
 especially helpful.
 
 I’m building **Reckoner** — reusable hobby checklists for maintenance routines
-like this. Early access: [/early-access](/early-access)
+like this. Import this maintenance pass:
+[/t/3d-printing/printer-maintenance](/t/3d-printing/printer-maintenance)
+· Early access: [/early-access](/early-access)

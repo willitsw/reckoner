@@ -13,8 +13,19 @@ list, pre-post rules check, tracking log, and response→learning loop:
 | [bike-tune-up-long-ride.md](./bike-tune-up-long-ride.md) | Cycling |
 | [3d-printer-maintenance.md](./3d-printer-maintenance.md) | 3D printing |
 
-Early-access path in every draft: `/early-access`
+Primary CTA in every draft: the live public template page. Early access remains
+a secondary fallback.
+
+| Draft | Public template URL |
+| --- | --- |
+| camera-bag-weekend-shoot | `/t/photography/camera-bag-pack-out` |
+| bike-tune-up-long-ride | `/t/cycling/bike-tune-up` |
+| 3d-printer-maintenance | `/t/3d-printing/printer-maintenance` |
+
+Fallback: `/early-access`
 
 Related: [`marketing-plan.md`](../marketing-plan.md),
+[`template-sharing.md`](../template-sharing.md),
 [`launch-templates.ts`](../../src/dev/launch-templates.ts),
+[`official-shared-templates.ts`](../../src/dev/official-shared-templates.ts),
 [`demo-asset.md`](../demo-asset.md).
