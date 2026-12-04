@@ -12,7 +12,7 @@
     "prepare": "sh scripts/install-git-hooks.sh",
     "seed:dev": "tsx scripts/seed-dev-user.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tests && tsc --noEmit -p scripts && tsc --noEmit -p e2e",
-    "test": "tsx --test tests/*.test.ts",
+    "test": "tsx --test --experimental-test-module-mocks tests/*.test.ts",
     "test:e2e:web": "playwright test --config e2e/playwright.config.ts",
     "test:e2e:web:ui": "playwright test --config e2e/playwright.config.ts --ui",
     "test:e2e:maestro": "sh scripts/run-e2e-maestro.sh"
