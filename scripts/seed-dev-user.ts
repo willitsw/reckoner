@@ -6,7 +6,8 @@
  * - `.env` with EXPO_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY
  *
  * Processes are not written here — the app library is still in-memory.
- * After sign-in, use __DEV__ "Load demo library" in the app.
+ * After sign-in, use __DEV__ "Load sample processes" in the app (see
+ * `src/dev/README.md` for launch templates vs full demo library).
  *
  * Usage: npm run seed:dev
  */
@@ -119,7 +120,7 @@ async function main() {
   console.log(`  name:     ${DEMO_DISPLAY_NAME}`);
   console.log('');
   console.log(
-    'Processes are still in-memory in the app. After sign-in, tap "Load demo library" (__DEV__).',
+    'Processes are still in-memory in the app. After sign-in, tap "Load sample processes" (__DEV__).',
   );
 }
 

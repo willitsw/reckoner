@@ -141,7 +141,7 @@ export default function LibraryScreen() {
                 ? 'Archived processes stay out of the library. You can still include them later.'
                 : 'Start with a pack-out, setup, or tune-up you already do. Nest shared steps with a live include when it helps.'}
             </Text>
-            {/* Sample seeding stays __DEV__-only for v1 (see src/dev/demo-library.ts). */}
+            {/* Sample seeding stays __DEV__-only for v1 (see src/dev/README.md). */}
             {__DEV__ && !showArchived ? (
               <Pressable
                 testID="library-load-demo"
