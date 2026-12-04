@@ -12,7 +12,8 @@
     "prepare": "sh scripts/install-git-hooks.sh",
     "seed:dev": "tsx scripts/seed-dev-user.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tests && tsc --noEmit -p scripts && tsc --noEmit -p e2e",
-    "test": "tsx --test --experimental-test-module-mocks tests/*.test.ts",
+    "test": "tsx --test --experimental-test-module-mocks \"tests/**/*.test.ts\"",
+    "test:db": "supabase start && supabase test db",
     "test:e2e:web": "playwright test --config e2e/playwright.config.ts",
     "test:e2e:web:ui": "playwright test --config e2e/playwright.config.ts --ui",
     "test:e2e:maestro": "sh scripts/run-e2e-maestro.sh"
@@ -58,6 +59,7 @@
     "@types/node": "^22.20.2",
     "@types/react": "~19.2.2",
     "better-sqlite3": "^13.0.3",
+    "supabase": "2.75.0",
     "tsx": "^4.23.13",
     "typescript": "~6.0.3"
   }
