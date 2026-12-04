@@ -10,7 +10,16 @@ Local-first SQLite via PowerSync. Feature modules stay on ports; this folder is 
 | `run-repository.ts` | `RunRepository` over the same DB |
 | `apply-pulled-process.ts` | App-level LWW apply for a pulled `processes` row (`updated_at`) |
 | `database*.ts` | Platform DB openers (native op-sqlite, web WASQLite) |
+| `web-workers.ts` | Static `/@powersync/worker.js` paths for Expo web (Metro cannot use `import.meta.url`) |
 | `sync-streams.yaml` | Streams to deploy on the PowerSync instance |
+
+## Expo web workers
+
+Opening `@powersync/web` under Expo/Metro without custom workers throws `Failed to construct 'URL': Invalid base URL` (default worker uses `import.meta.url`). Fix:
+
+1. `npm run powersync:web-assets` (also runs from `prepare`) copies workers into `public/@powersync/`.
+2. `database.platform.web.ts` passes those URLs via `webPowerSyncWorkerOptions()`.
+3. `metro.config.js` adds the `react-native-web` package-export condition and empties the cross-platform PowerSync package.
 
 ## Conflict policy (LWW)
 
