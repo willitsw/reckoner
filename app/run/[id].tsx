@@ -15,6 +15,11 @@ import {
 } from '@/src/domain/run';
 import type { MediaAsset, Process, ProcessId, Run, Step } from '@/src/domain/types';
 import { getContainer } from '@/src/di/container';
+import {
+  checkRunStepWithAnalytics,
+  openRunWithAnalytics,
+} from '@/src/modules/analytics/activation';
+import { useSession } from '@/src/modules/auth/session-context';
 import { DefinitionAudioView } from '@/src/modules/process/audio-strip';
 import { filterPendingMediaForTarget } from '@/src/modules/process/filter-pending-media';
 import { groupDefinitionMedia } from '@/src/modules/process/group-definition-media';
@@ -25,6 +30,7 @@ import type { PendingMediaUpload } from '@/src/ports/media-upload-queue';
 export default function RunScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { session } = useSession();
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const [process, setProcess] = useState<Process | null>(null);
@@ -73,8 +79,14 @@ export default function RunScreen() {
       }
     }
 
-    const opened = await getContainer().runs.openRun(loaded.id);
-    const checks = await getContainer().runs.listChecks(opened.id);
+    const { runs, analytics, activationLedger } = getContainer();
+    const opened = session
+      ? await openRunWithAnalytics(analytics, activationLedger, runs, {
+          processId: loaded.id,
+          ownerId: session.user.id,
+        })
+      : await runs.openRun(loaded.id);
+    const checks = await runs.listChecks(opened.id);
     let pending: PendingMediaUpload[] = [];
     try {
       pending = await getContainer().mediaUploadQueue.listPending();
@@ -87,7 +99,7 @@ export default function RunScreen() {
     setPendingUploads(pending);
     setChecked(new Set(checks.map((check) => check.occurrencePath)));
     setReady(true);
-  }, [id]);
+  }, [id, session]);
 
   useFocusEffect(
     useCallback(() => {
@@ -191,7 +203,23 @@ export default function RunScreen() {
                   return;
                 }
                 if (!node.step.optional && isSatisfied(node, checked)) return;
-                await getContainer().runs.check(run.id, node.step.id, node.path);
+                const { runs, analytics, activationLedger } = getContainer();
+                const previouslyChecked = checked;
+                const alreadyComplete = isRunComplete(nodes, previouslyChecked);
+                if (session) {
+                  await checkRunStepWithAnalytics(analytics, activationLedger, runs, {
+                    userId: session.user.id,
+                    runId: run.id,
+                    processId: process.id,
+                    stepId: node.step.id,
+                    occurrencePath: node.path,
+                    nodes,
+                    previouslyChecked,
+                    alreadyComplete,
+                  });
+                } else {
+                  await runs.check(run.id, node.step.id, node.path);
+                }
                 setChecked((current) => new Set(current).add(node.path));
               })
             }

@@ -28,6 +28,10 @@ import {
 } from '@/src/adapters/supabase/media-repository';
 import { installE2EOnlineSeam, readIsOnline } from '@/src/di/e2e-online-seam';
 import { withLocalWipe, withSignOutLocalWipe } from '@/src/modules/account/with-local-wipe';
+import {
+  createMemoryActivationLedger,
+  type ActivationLedger,
+} from '@/src/modules/analytics/activation-ledger';
 import type { AccountPort } from '@/src/ports/account';
 import type { AnalyticsPort } from '@/src/ports/analytics';
 import type { AuthPort } from '@/src/ports/auth';
@@ -62,6 +66,11 @@ export type AppContainer = {
    * no email or free-text checklist content.
    */
   growthAttribution: GrowthAttributionPort;
+  /**
+   * Session-local first-flag ledger for activation events (METRICS-003).
+   * Not durable across reinstalls; vendor adapters may replace this later.
+   */
+  activationLedger: ActivationLedger;
   /** True when Supabase env is present. */
   supabaseConfigured: boolean;
   /** True when PowerSync + Supabase env select the sync process/run adapters. */
@@ -144,7 +153,8 @@ export function getContainer(): AppContainer {
     : createMemoryEarlyAccessSignupAdapter();
 
   // No vendor yet (METRICS-002). Console for local inspection; no-op otherwise —
-  // never sends production analytics or needs credentials.
+  // never sends production analytics or needs credentials. Offline events are
+  // dropped intentionally until a vendor adapter queues them (METRICS-003).
   const analytics: AnalyticsPort =
     process.env.EXPO_PUBLIC_ANALYTICS_CONSOLE === '1'
       ? createConsoleAnalyticsAdapter()
@@ -165,6 +175,7 @@ export function getContainer(): AppContainer {
     earlyAccess,
     analytics,
     growthAttribution,
+    activationLedger: createMemoryActivationLedger(),
     supabaseConfigured: supabase !== null,
     powerSyncConfigured,
   };

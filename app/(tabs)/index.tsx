@@ -15,8 +15,8 @@ import { seedDemoLibrary } from '@/src/dev/demo-library';
 import { getContainer } from '@/src/di/container';
 import { processTitle } from '@/src/domain/process-title';
 import type { Process } from '@/src/domain/types';
+import { createProcessWithAnalytics } from '@/src/modules/analytics/activation';
 import { useSession } from '@/src/modules/auth/session-context';
-import { createProcessWithEntitlement } from '@/src/modules/billing/create-process-with-entitlement';
 
 export default function LibraryScreen() {
   const colorScheme = useColorScheme();
@@ -60,10 +60,11 @@ export default function LibraryScreen() {
     if (!session || creating) return;
     setCreating(true);
     try {
-      const { processes, entitlements } = getContainer();
-      const created = await createProcessWithEntitlement(entitlements, processes, {
+      const { processes, entitlements, analytics } = getContainer();
+      const created = await createProcessWithAnalytics(analytics, entitlements, processes, {
         ownerId: session.user.id,
         title: 'Untitled process',
+        source: 'blank',
       });
       await load();
       router.push(`/process/${created.id}`);

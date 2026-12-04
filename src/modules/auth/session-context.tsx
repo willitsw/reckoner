@@ -9,12 +9,21 @@ import {
 } from 'react';
 
 import { getContainer } from '@/src/di/container';
+import {
+  trackAppSignedIn,
+  type AuthProviderAnalytics,
+} from '@/src/modules/analytics/activation';
 import type {
   AuthSession,
   OAuthProvider,
   SignInWithProviderResult,
   SignUpResult,
 } from '@/src/ports/auth';
+
+function authProviderForAnalytics(provider: OAuthProvider | 'email'): AuthProviderAnalytics {
+  if (provider === 'email' || provider === 'apple' || provider === 'google') return provider;
+  return 'other';
+}
 
 type SessionContextValue = {
   session: AuthSession | null;
@@ -35,7 +44,14 @@ type SessionContextValue = {
 const SessionContext = createContext<SessionContextValue | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const auth = useMemo(() => getContainer().auth, []);
+  const { auth, analytics, activationLedger } = useMemo(() => {
+    const container = getContainer();
+    return {
+      auth: container.auth,
+      analytics: container.analytics,
+      activationLedger: container.activationLedger,
+    };
+  }, []);
   const [session, setSession] = useState<AuthSession | null>(null);
   const [loading, setLoading] = useState(true);
   const [pendingPasswordReset, setPendingPasswordReset] = useState(false);
@@ -98,14 +114,36 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       callbackError,
       async signInWithPassword(email, password) {
         setPendingPasswordReset(false);
-        await auth.signInWithPassword(email, password);
+        const next = await auth.signInWithPassword(email, password);
+        // Interactive sign-in only — not session restore on launch.
+        await trackAppSignedIn(analytics, activationLedger, {
+          userId: next.user.id,
+          authProvider: authProviderForAnalytics('email'),
+        });
       },
-      signUpWithPassword(email, password) {
-        return auth.signUpWithPassword(email, password);
+      async signUpWithPassword(email, password) {
+        const result = await auth.signUpWithPassword(email, password);
+        if (result.status === 'signed-in') {
+          const next = await auth.getSession();
+          if (next) {
+            await trackAppSignedIn(analytics, activationLedger, {
+              userId: next.user.id,
+              authProvider: authProviderForAnalytics('email'),
+            });
+          }
+        }
+        return result;
       },
-      signInWithProvider(provider) {
+      async signInWithProvider(provider) {
         setPendingPasswordReset(false);
-        return auth.signInWithProvider(provider);
+        const result = await auth.signInWithProvider(provider);
+        if (result.status === 'signed-in') {
+          await trackAppSignedIn(analytics, activationLedger, {
+            userId: result.session.user.id,
+            authProvider: authProviderForAnalytics(provider),
+          });
+        }
+        return result;
       },
       requestPasswordReset(email) {
         return auth.requestPasswordReset(email);
@@ -122,7 +160,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         await auth.signOut();
       },
     }),
-    [auth, session, loading, pendingPasswordReset, callbackError],
+    [auth, analytics, activationLedger, session, loading, pendingPasswordReset, callbackError],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

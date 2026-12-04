@@ -273,10 +273,16 @@ Signed-in user imports a template into their library.
 | Template categories that attract signups | `template_viewed` / `template_imported` by `template_category`, joined to signup attribution |
 | Core question: which hobby understands Reckoner | Cohort by `hobby_wedge` through activation events above |
 
+## Offline delivery (METRICS-003)
+
+**Policy: drop intentionally** while analytics uses the no-op / console adapters.
+Call sites still invoke `AnalyticsPort.track`; there is no feature-level queue.
+A future vendor adapter may queue and flush without changing those call sites.
+See [`src/modules/analytics/README.md`](../src/modules/analytics/README.md).
+
 ## Out of scope for this taxonomy
 
-- Vendor SDK choice and adapter wiring (METRICS-002).
-- Offline queue vs drop policy (document when instrumenting METRICS-003).
+- Vendor SDK choice and adapter wiring (METRICS-002 — landed).
 - Consent mode, Account / landing copy, and vendor retention gates — see
   [`analytics-privacy.md`](./analytics-privacy.md) (METRICS-006).
 - Page-view / impression events for precise landing conversion denominators

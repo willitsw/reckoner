@@ -15,6 +15,10 @@ import { useColorScheme } from '@/components/useColorScheme';
 import { processTitle } from '@/src/domain/process-title';
 import type { MediaAsset, Process, ProcessId, Step, StepKind } from '@/src/domain/types';
 import { getContainer } from '@/src/di/container';
+import {
+  attachIncludeWithAnalytics,
+  createStepWithAnalytics,
+} from '@/src/modules/analytics/activation';
 import { IncludePicker } from '@/src/modules/process/include-picker';
 import { createAndAttachInclude } from '@/src/modules/process/create-and-attach-include';
 import { AudioStrip } from '@/src/modules/process/audio-strip';
@@ -291,7 +295,13 @@ export default function ProcessDetailScreen() {
               const body = newStep.trim();
               if (!body) return;
               setNewStep('');
-              void run(() => getContainer().processes.createStep({ processId: process.id, body }));
+              void run(() => {
+                const { processes, analytics } = getContainer();
+                return createStepWithAnalytics(analytics, processes, {
+                  processId: process.id,
+                  body,
+                });
+              });
             }}
             returnKeyType="done"
           />
@@ -301,7 +311,13 @@ export default function ProcessDetailScreen() {
               const body = newStep.trim();
               if (!body) return;
               setNewStep('');
-              void run(() => getContainer().processes.createStep({ processId: process.id, body }));
+              void run(() => {
+                const { processes, analytics } = getContainer();
+                return createStepWithAnalytics(analytics, processes, {
+                  processId: process.id,
+                  body,
+                });
+              });
             }}
             style={({ pressed }) => [
               styles.addButton,
@@ -364,16 +380,26 @@ export default function ProcessDetailScreen() {
           parentId={process.id}
           onClose={() => setPickingStepId(null)}
           onSelect={async (childId) => {
-            await getContainer().processes.updateStep(pickingStepId, { childProcessId: childId });
+            const { processes, analytics } = getContainer();
+            await attachIncludeWithAnalytics(analytics, processes, {
+              ownerId: process.ownerId,
+              stepId: pickingStepId,
+              childProcessId: childId,
+            });
             setPickingStepId(null);
             await load();
           }}
           onCreate={async () => {
-            const { processes, entitlements } = getContainer();
-            const created = await createAndAttachInclude(entitlements, processes, {
-              ownerId: process.ownerId,
-              stepId: pickingStepId,
-            });
+            const { processes, entitlements, analytics } = getContainer();
+            const created = await createAndAttachInclude(
+              entitlements,
+              processes,
+              {
+                ownerId: process.ownerId,
+                stepId: pickingStepId,
+              },
+              analytics,
+            );
             setPickingStepId(null);
             router.push(`/process/${created.id}`);
           }}
