@@ -273,6 +273,9 @@ Signed-in user imports a template into their library.
 | Template categories that attract signups | `template_viewed` / `template_imported` by `template_category`, joined to signup attribution |
 | Core question: which hobby understands Reckoner | Cohort by `hobby_wedge` through activation events above |
 
+Weekly activation board (definitions, filters, SQL sketches):  
+[`activation-dashboard.md`](./activation-dashboard.md) (METRICS-005).
+
 ## Offline delivery (METRICS-003)
 
 **Policy: drop intentionally** while analytics uses the no-op / console adapters.
