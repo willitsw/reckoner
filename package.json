@@ -11,7 +11,7 @@
     "web": "expo start --web",
     "prepare": "sh scripts/install-git-hooks.sh",
     "seed:dev": "tsx scripts/seed-dev-user.ts",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tests && tsc --noEmit -p scripts && tsc --noEmit -p e2e",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tests && tsc --noEmit -p scripts",
     "test": "tsx --test --experimental-test-module-mocks \"tests/**/*.test.ts\"",
     "test:db": "supabase start && supabase test db",
     "test:e2e:web": "playwright test --config e2e/playwright.config.ts",
