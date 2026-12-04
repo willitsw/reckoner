@@ -28,9 +28,10 @@ These rules apply to every event, property, and adapter:
 7. Prefer counts and booleans over strings. If a property is not listed below,
    do not add it without updating this doc.
 
-Consent and retention policy details are deferred to METRICS-006
-(reckoner-8dw.6). Until then, treat these events as operational product
-signals and keep payloads minimal.
+Consent, retention, and vendor gates live in
+[`analytics-privacy.md`](./analytics-privacy.md) (METRICS-006 /
+reckoner-8dw.6). Treat these events as **operational product signals** and keep
+payloads minimal.
 
 ## Auth gates
 
@@ -276,6 +277,7 @@ Signed-in user imports a template into their library.
 
 - Vendor SDK choice and adapter wiring (METRICS-002).
 - Offline queue vs drop policy (document when instrumenting METRICS-003).
-- Consent UI and privacy-policy copy (METRICS-006).
+- Consent mode, Account / landing copy, and vendor retention gates — see
+  [`analytics-privacy.md`](./analytics-privacy.md) (METRICS-006).
 - Page-view / impression events for precise landing conversion denominators
   (add later if needed; not required for the initial event list).

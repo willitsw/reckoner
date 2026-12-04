@@ -129,6 +129,11 @@ vendor SDK.
 **Goal:** Keep tracking understandable and proportional before expanding
 analytics.
 
+**Delivered in:** [`analytics-privacy.md`](./analytics-privacy.md) (decision:
+operational-only product events; tracked / never-tracked lists; vendor
+retention gate; Account and early-access copy; privacy-policy draft excerpt).
+Taxonomy hard rules remain in [`analytics-taxonomy.md`](./analytics-taxonomy.md).
+
 **Scope:**
 
 - Document what is tracked and what is never tracked.
