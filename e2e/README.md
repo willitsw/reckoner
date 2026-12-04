@@ -79,6 +79,26 @@ Offline capture → pending row → drain → uploaded is covered in `e2e/web/pe
 
 **Offline seam choice:** test-only composition-root override (`EXPO_PUBLIC_E2E=1` → `window.__reckonerE2E`), not Playwright `context.setOffline` and not pre-seeding the queue. Feature modules are not mocked; the DI root’s `isOnline` reads the override when set.
 
+## Run screen (start again / resume / empty / unavailable)
+
+- `start-again` — appears after a check; first press shows confirm; Cancel keeps checks; confirm clears checks and resets progress
+- `resume` — in-progress run → editor primary reads Resume; reopening restores checks
+- `run-empty` — no steps → empty copy, no progress counter
+- Unavailable include — deleted child shows Not available and does not complete the parent implicitly
+
+Playwright: `e2e/web/run-screen.spec.ts` (memory auth)  
+Maestro: keep nested-run / include flows; no separate Maestro for these secondary paths (device nested-run is `reckoner-jt4.3`)
+
+## Account
+
+- Display name save / clear / too-long error; Save only when dirty
+- Password mismatch, wrong current password, successful update
+- Delete confirm → signed out; Keep account backs out
+- Plan / Member since / User ID; Face ID unavailable copy on web (no toggle)
+
+Playwright: `e2e/web/account.spec.ts` (memory auth)  
+Maestro: `e2e/maestro/account.yaml` — memory-auth build only (`npm run ios:maestro`); do not run against the seeded Supabase demo user
+
 ## Web / iOS parity checklist (v1 success criteria)
 
 Walked against shared Expo Router screens (same UI package). Intentional platform splits are not bugs.
@@ -103,7 +123,7 @@ These stay out of the green CI harness (device, OS, or cloud dependent). Follow-
 |-----|------------------|----------|
 | Definition **audio** E2E | Mic/AV cannot be stubbed in CI; UI + testIDs exist (see “Definition audio” above) | `reckoner-ws6` / play-on-run `reckoner-xer` |
 | True offline / sync / cross-device | Requires Supabase + PowerSync + network control | `reckoner-z1f` |
-| Face ID unlock path | Needs enrolled biometrics on a device; account lock toggle lacks dedicated testIDs for Maestro | `reckoner-jt4.1` |
+| Face ID unlock path | Needs enrolled biometrics on a device; lock toggle testIDs exist (`account-lock-toggle`) but unlock path is device-only | `reckoner-jt4.1` |
 | Native camera capture | Simulator/CI has no reliable camera; Camera control is iOS-only | intentional; not a web gap |
 | Sign in with Apple | Web intentionally omitted; App Store path | `reckoner-sv9`, `reckoner-1f1` |
 | Maestro in GitHub Actions | Needs simulator + app build; CI runs Playwright only | local `npm run test:e2e:maestro`; device verify `reckoner-jt4.3` |
