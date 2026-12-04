@@ -1,3 +1,4 @@
+import { truncateUtmToken } from '@/src/domain/growth-attribution';
 import type {
   EarlyAccessAttribution,
   EarlyAccessSignupInput,
@@ -24,17 +25,19 @@ function asNullableString(value: unknown): string | null {
 }
 
 /**
- * Build attribution for METRICS-004. Missing values become `unknown` / null —
- * never throw.
+ * Build waitlist attribution for METRICS-004.
+ * UTM tokens are truncated (64 chars). Missing channel → `unknown`; missing
+ * individual UTM fields stay `null` in storage (analytics maps them to
+ * `unknown` via `normalizeGrowthAttribution`). Never throws.
  */
 export function normalizeEarlyAccessAttribution(
   params: Record<string, unknown>,
 ): EarlyAccessAttribution {
-  const utmSource = asNullableString(params.utm_source ?? params.utmSource);
-  const utmMedium = asNullableString(params.utm_medium ?? params.utmMedium);
-  const utmCampaign = asNullableString(params.utm_campaign ?? params.utmCampaign);
-  const utmContent = asNullableString(params.utm_content ?? params.utmContent);
-  const explicitSource = asNullableString(params.source);
+  const utmSource = truncateUtmToken(asNullableString(params.utm_source ?? params.utmSource));
+  const utmMedium = truncateUtmToken(asNullableString(params.utm_medium ?? params.utmMedium));
+  const utmCampaign = truncateUtmToken(asNullableString(params.utm_campaign ?? params.utmCampaign));
+  const utmContent = truncateUtmToken(asNullableString(params.utm_content ?? params.utmContent));
+  const explicitSource = truncateUtmToken(asNullableString(params.source));
 
   return {
     source: explicitSource ?? utmSource ?? 'unknown',

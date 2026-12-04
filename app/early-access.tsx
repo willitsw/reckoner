@@ -19,6 +19,8 @@ import {
   normalizeEarlyAccessAttribution,
   type EarlyAccessHobby,
 } from '@/src/domain/early-access';
+import { getOrCreateAnonymousId } from '@/src/modules/analytics/anonymous-id';
+import { submitEarlyAccessWithAttribution } from '@/src/modules/analytics/growth-attribution';
 
 const INK = '#0C1A17';
 const MIST = '#E8F2EE';
@@ -60,7 +62,14 @@ function firstParam(value: string | string[] | undefined): string | undefined {
 export default function EarlyAccessScreen() {
   const params = useLocalSearchParams();
   const router = useRouter();
-  const earlyAccess = useMemo(() => getContainer().earlyAccess, []);
+  const { earlyAccess, analytics, growthAttribution } = useMemo(() => {
+    const container = getContainer();
+    return {
+      earlyAccess: container.earlyAccess,
+      analytics: container.analytics,
+      growthAttribution: container.growthAttribution,
+    };
+  }, []);
   const scrollRef = useRef<ScrollView>(null);
   const formOffsetY = useRef(0);
 
@@ -140,11 +149,21 @@ export default function EarlyAccessScreen() {
     setBusy(true);
     setError(null);
     try {
-      await earlyAccess.submit({
-        email: email.trim(),
-        primaryHobby,
-        recurringChecklist: recurringChecklist.trim(),
-        attribution,
+      // Lazy AsyncStorage so Node/static analysis paths stay free of native imports.
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      const storage = require('@react-native-async-storage/async-storage').default;
+      const anonymousId = await getOrCreateAnonymousId(storage);
+      await submitEarlyAccessWithAttribution({
+        earlyAccess,
+        analytics,
+        attributionStore: growthAttribution,
+        anonymousId,
+        input: {
+          email: email.trim(),
+          primaryHobby,
+          recurringChecklist: recurringChecklist.trim(),
+          attribution,
+        },
       });
       setDone(true);
     } catch (err) {
