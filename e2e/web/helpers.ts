@@ -8,15 +8,62 @@ export function byTestId(page: Page, id: string) {
 }
 
 /** Mirrors `ReckonerE2EOnlineSeam` from `src/di/e2e-online-seam.ts` (no src import in e2e/). */
+type E2ESeedSharedTemplateInput = {
+  id?: string;
+  category:
+    | 'photography'
+    | 'cycling'
+    | '3d_printing'
+    | 'camping'
+    | 'makers'
+    | 'other'
+    | 'unknown';
+  slug: string;
+  attributionName: string;
+  title: string;
+  notes?: string;
+  hasNestedInclude?: boolean;
+  processes?: Array<{
+    key: string;
+    title: string;
+    notes: string;
+    steps: Array<{
+      body: string;
+      kind: 'action' | 'heading' | 'note';
+      optional: boolean;
+      notes: string;
+      url: string | null;
+      position: string;
+      childKey: string | null;
+    }>;
+  }>;
+};
+
 type E2EOnlineSeam = {
   setOnline: (online: boolean | null) => void;
   drainUploads: () => Promise<{ uploaded: number; failed: number; deferred: number }>;
+  seedSharedTemplate: (input: E2ESeedSharedTemplateInput) => {
+    id: string;
+    slug: string;
+    category: string;
+    title: string;
+  };
 };
 
 type WindowWithE2E = Window & { __reckonerE2E?: E2EOnlineSeam };
 
 async function e2eSeam(page: Page): Promise<void> {
   await page.waitForFunction(() => Boolean((window as WindowWithE2E).__reckonerE2E));
+}
+
+/** Seed a published public template snapshot through the composition-root seam. */
+export async function seedE2ESharedTemplate(page: Page, input: E2ESeedSharedTemplateInput) {
+  await e2eSeam(page);
+  return page.evaluate((seed) => {
+    const seam = (window as WindowWithE2E).__reckonerE2E;
+    if (!seam) throw new Error('E2E online seam missing (EXPO_PUBLIC_E2E=1?)');
+    return seam.seedSharedTemplate(seed);
+  }, input);
 }
 
 /** Toggle the composition-root online override (null clears the override). */

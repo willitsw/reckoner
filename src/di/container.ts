@@ -14,6 +14,10 @@ import { createAlwaysFreeEntitlement } from '@/src/adapters/memory/entitlement';
 import { createMemoryMediaUploadQueue } from '@/src/adapters/memory/media-upload-queue';
 import { createMemoryLibrary } from '@/src/adapters/memory/process-repository';
 import {
+  createMemorySharedTemplateAdapter,
+  type MemorySharedTemplateAdapter,
+} from '@/src/adapters/memory/shared-template';
+import {
   createPowerSyncLibrary,
   createSupabasePowerSyncConnector,
   isPowerSyncConfigured,
@@ -43,6 +47,7 @@ import type { MediaRepository } from '@/src/ports/media-repository';
 import type { MediaUploadQueue } from '@/src/ports/media-upload-queue';
 import type { ProcessRepository } from '@/src/ports/process-repository';
 import type { RunRepository } from '@/src/ports/run-repository';
+import type { SharedTemplatePort } from '@/src/ports/shared-template';
 
 export type AppContainer = {
   auth: AuthPort;
@@ -71,6 +76,11 @@ export type AppContainer = {
    * Not durable across reinstalls; vendor adapters may replace this later.
    */
   activationLedger: ActivationLedger;
+  /**
+   * Public shared templates (GROWTH-007). Memory snapshots until a Supabase /
+   * seed adapter lands; never grants anon reads of live process rows.
+   */
+  sharedTemplate: SharedTemplatePort;
   /** True when Supabase env is present. */
   supabaseConfigured: boolean;
   /** True when PowerSync + Supabase env select the sync process/run adapters. */
@@ -140,11 +150,6 @@ export function getContainer(): AppContainer {
     isOnline: readIsOnline,
   });
 
-  installE2EOnlineSeam({
-    drain: () => mediaUploadQueue.drain(),
-    listPending: () => mediaUploadQueue.listPending(),
-  });
-
   const wipeExtras = [mediaUploadQueue];
 
   const earlyAccessSubmitUrl = process.env.EXPO_PUBLIC_EARLY_ACCESS_SUBMIT_URL?.trim();
@@ -163,6 +168,17 @@ export function getContainer(): AppContainer {
   // Device-local UTM/hobby handoff for METRICS-004 (joins to activation later).
   const growthAttribution: GrowthAttributionPort = createLocalGrowthAttributionStore();
 
+  // Public template snapshots (GROWTH-007). Memory until schema/adapter beads land.
+  const sharedTemplate: MemorySharedTemplateAdapter = createMemorySharedTemplateAdapter({
+    processes,
+  });
+
+  installE2EOnlineSeam({
+    drain: () => mediaUploadQueue.drain(),
+    listPending: () => mediaUploadQueue.listPending(),
+    seedSharedTemplate: (input) => sharedTemplate.seedPublished(input),
+  });
+
   container = {
     auth: withSignOutLocalWipe(auth, processes, wipeExtras),
     account: withLocalWipe(account, processes, wipeExtras),
@@ -176,6 +192,7 @@ export function getContainer(): AppContainer {
     analytics,
     growthAttribution,
     activationLedger: createMemoryActivationLedger(),
+    sharedTemplate,
     supabaseConfigured: supabase !== null,
     powerSyncConfigured,
   };
