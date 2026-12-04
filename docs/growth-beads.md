@@ -207,6 +207,11 @@ analytics.
 - At least one template demonstrates nested processes.
 - The template copy matches the positioning in the marketing plan.
 
+**Decision (implemented):** Importable starter content via `seedLaunchTemplates` /
+`src/dev/launch-templates.ts` — real editable `Process` rows through the process
+port. Opt-in only (not auto-seeded for new accounts). No marketplace yet
+(GROWTH-007). See `src/dev/README.md`.
+
 ### GROWTH-005: Plan the community-posting checklist
 
 **Goal:** Promote without spamming communities.

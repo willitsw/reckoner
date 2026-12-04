@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { createMemoryProcessRepository } from '../src/adapters/memory/process-repository';
-import { seedDemoLibrary } from '../src/dev/demo-library';
+import { DEMO_LIBRARY_SPECS, seedDemoLibrary } from '../src/dev/demo-library';
 
 describe('seedDemoLibrary (dev-only helper)', () => {
   it('seeds hobby sample processes once for an empty library', async () => {
@@ -11,6 +11,7 @@ describe('seedDemoLibrary (dev-only helper)', () => {
 
     const first = await seedDemoLibrary(processes, ownerId);
     assert.equal(first.seeded, true);
+    assert.equal(first.count, DEMO_LIBRARY_SPECS.length);
     assert.ok(first.count >= 2);
 
     const list = await processes.listProcesses(ownerId);
