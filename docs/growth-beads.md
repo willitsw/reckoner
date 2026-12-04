@@ -177,6 +177,11 @@ Taxonomy hard rules remain in [`analytics-taxonomy.md`](./analytics-taxonomy.md)
 - Bike tune-up checklist before a long ride.
 - 3D printer maintenance checklist.
 
+**Drafts:** [`docs/community-posts/`](./community-posts/) — camera bag,
+bike tune-up, and 3D printer maintenance. Each ends with a short Reckoner
+mention and the `/early-access` path, plus an ask for community
+additions/corrections. Index: [`community-posts/README.md`](./community-posts/README.md).
+
 **Acceptance criteria:**
 
 - Each post stands alone as useful content.
