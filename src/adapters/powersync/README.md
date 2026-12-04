@@ -24,10 +24,53 @@ v1 is **last-write-wins** by client-set `updated_at` (ISO text). Domain helpers:
 
 `getContainer()` selects the PowerSync process adapter when `EXPO_PUBLIC_POWERSYNC_URL` and Supabase env are set; otherwise memory (tests/CI).
 
-## Infra (follow-up)
+## Auth / JWT
 
-1. Link Supabase Postgres to a PowerSync project.
-2. Publish the six tables above.
-3. Deploy `sync-streams.yaml`.
+`createSupabasePowerSyncConnector.fetchCredentials` reads the Supabase session and passes `session.access_token` to PowerSync as `credentials.token` (endpoint = `EXPO_PUBLIC_POWERSYNC_URL`).
+
+PowerSync must accept that Supabase JWT:
+
+- Use the JWKS / JWT secret from the **linked** Supabase project (dashboard link usually wires this).
+- Expected JWT audience is typically `authenticated` (Supabase Auth default for signed-in users).
+
+Without a signed-in session, the connector throws `Sign in before connecting PowerSync.`
+
+## Published tables
+
+Owner-scoped Sync Streams (`sync-streams.yaml`) cover these six Postgres tables — they must be in the PowerSync publication / logical replication set:
+
+1. `profiles`
+2. `processes`
+3. `steps`
+4. `media_assets`
+5. `runs`
+6. `run_checks`
+
+## Infra (verify)
+
+Linking, publication, and streams should already be in place on the PowerSync project. Confirm rather than recreate:
+
+1. **PowerSync ↔ Supabase** — project still linked to the correct Supabase Postgres.
+2. **Publication** — the six tables above appear in the replication / publication set.
+3. **Streams** — deployed Sync Streams match `sync-streams.yaml` (`user_data`, `auto_subscribe: true`, `auth.user_id()` filters).
+4. **JWT** — PowerSync validates Supabase access tokens (JWKS/JWT secret + audience, usually `authenticated`).
+5. **App env** — `.env` has `EXPO_PUBLIC_POWERSYNC_URL` (instance URL) plus Supabase URL/anon key.
+
+### Re-deploy streams if the dashboard drifts
+
+1. Open the PowerSync project → Sync Streams (or equivalent editor).
+2. Replace the deployed definition with the contents of `src/adapters/powersync/sync-streams.yaml`.
+3. Deploy / save, then confirm the six queries and `auto_subscribe: true` match the file.
+
+Do not invent or commit secrets; operators copy values from the PowerSync and Supabase dashboards into local `.env` only.
+
+### Operator verification checklist
+
+Tick locally after a signed-in run (this repo does not assert live dashboard state):
+
+- [ ] `EXPO_PUBLIC_POWERSYNC_URL` is set in `.env` to the PowerSync instance URL
+- [ ] Deployed Sync Streams match `src/adapters/powersync/sync-streams.yaml`
+- [ ] Publication includes: `profiles`, `processes`, `steps`, `media_assets`, `runs`, `run_checks`
+- [ ] Signed-in app connects without `Sign in before connecting PowerSync.`
 
 Contract tests use `@powersync/node` + a temp SQLite file (no cloud). LWW behavioral tests: `tests/lww-powersync.test.ts`.
