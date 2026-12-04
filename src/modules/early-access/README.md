@@ -39,11 +39,24 @@ Optional env for the API process:
 - `EARLY_ACCESS_API_PORT` (default `8787`)
 - `EARLY_ACCESS_SIGNUPS_PATH` (default `data/early-access-signups.jsonl`)
 
-## Attribution hook (METRICS-004)
+## Attribution (METRICS-004 / reckoner-8dw.4)
 
 Landing reads `source`, `utm_source`, `utm_medium`, `utm_campaign`, and
-`utm_content` from the URL and stores them on each submission. Missing
-attribution is stored as `source: "unknown"` — never as an error.
+`utm_content` from the URL and stores them on each waitlist submission.
+Missing channel is stored as `source: "unknown"` — never as an error.
+
+On submit, `submitEarlyAccessWithAttribution`:
+
+1. Emits `landing_signup_submitted` / `landing_signup_completed` via
+   `AnalyticsPort` with privacy-conscious props (`hobby_wedge`, truncated UTM
+   tokens or `"unknown"`). Email and free-text checklist answers are **not**
+   analytics properties.
+2. Persists a device-local handoff snapshot (`GrowthAttributionPort` /
+   AsyncStorage) so `attachStoredGrowthAttribution` can `identify` the user
+   after sign-in and join activation events by channel/hobby.
+3. Keeps waitlist rows groupable with `groupSignupsByChannelAndHobby`.
+
+Domain helpers live in `src/domain/growth-attribution.ts`.
 
 ## Privacy copy (METRICS-006)
 

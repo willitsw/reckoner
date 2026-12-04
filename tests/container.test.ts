@@ -178,6 +178,26 @@ describe('DI container wiring', () => {
     await container.analytics.identify('user_1');
   });
 
+  it('wires growth attribution handoff store (device-local, no vendor)', async () => {
+    memoryStorage.map.clear();
+    const container = getContainer();
+    await container.growthAttribution.save({
+      channel: 'reddit',
+      utmSource: 'reddit',
+      utmMedium: 'community',
+      utmCampaign: 'bike',
+      utmContent: 'unknown',
+      hobbyWedge: 'cycling',
+      anonymousId: 'anon_di',
+      capturedAt: '2026-12-04T12:00:00.000Z',
+    });
+    const loaded = await container.growthAttribution.load();
+    assert.equal(loaded?.channel, 'reddit');
+    assert.equal(loaded?.hobbyWedge, 'cycling');
+    await container.growthAttribution.clear();
+    assert.equal(await container.growthAttribution.load(), null);
+  });
+
   it('uses memory process/run adapters when only PowerSync URL is set', async () => {
     setPowerSyncUrl();
     const container = getContainer();

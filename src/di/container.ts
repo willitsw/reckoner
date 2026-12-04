@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { createExpoBiometricAdapter } from '@/src/adapters/expo/biometric';
 import { createHttpEarlyAccessSignupAdapter } from '@/src/adapters/http/early-access-signup';
+import { createLocalGrowthAttributionStore } from '@/src/adapters/local/growth-attribution';
 import { createMemoryAccountAdapter } from '@/src/adapters/memory/account';
 import {
   createConsoleAnalyticsAdapter,
@@ -33,6 +34,7 @@ import type { AuthPort } from '@/src/ports/auth';
 import type { BiometricPort } from '@/src/ports/biometric';
 import type { EarlyAccessSignupPort } from '@/src/ports/early-access-signup';
 import type { EntitlementPort } from '@/src/ports/entitlement';
+import type { GrowthAttributionPort } from '@/src/ports/growth-attribution';
 import type { MediaRepository } from '@/src/ports/media-repository';
 import type { MediaUploadQueue } from '@/src/ports/media-upload-queue';
 import type { ProcessRepository } from '@/src/ports/process-repository';
@@ -55,6 +57,11 @@ export type AppContainer = {
    * EXPO_PUBLIC_ANALYTICS_CONSOLE=1. Never a vendor SDK in feature code.
    */
   analytics: AnalyticsPort;
+  /**
+   * Landing→app growth attribution handoff (METRICS-004). Device-local only;
+   * no email or free-text checklist content.
+   */
+  growthAttribution: GrowthAttributionPort;
   /** True when Supabase env is present. */
   supabaseConfigured: boolean;
   /** True when PowerSync + Supabase env select the sync process/run adapters. */
@@ -143,6 +150,9 @@ export function getContainer(): AppContainer {
       ? createConsoleAnalyticsAdapter()
       : createNoOpAnalyticsAdapter();
 
+  // Device-local UTM/hobby handoff for METRICS-004 (joins to activation later).
+  const growthAttribution: GrowthAttributionPort = createLocalGrowthAttributionStore();
+
   container = {
     auth: withSignOutLocalWipe(auth, processes, wipeExtras),
     account: withLocalWipe(account, processes, wipeExtras),
@@ -154,6 +164,7 @@ export function getContainer(): AppContainer {
     entitlements: createAlwaysFreeEntitlement(),
     earlyAccess,
     analytics,
+    growthAttribution,
     supabaseConfigured: supabase !== null,
     powerSyncConfigured,
   };
