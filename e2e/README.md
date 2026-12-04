@@ -73,6 +73,16 @@ Maestro: `e2e/maestro/search.yaml`, `e2e/maestro/pin.yaml`
 Playwright: `e2e/web/nested-run.spec.ts` (include + nested run)  
 Maestro: `e2e/maestro/include.yaml`, `e2e/maestro/nested-run.yaml`
 
+## Account
+
+- Display name save / clear / too-long error; Save only when dirty
+- Password mismatch, wrong current password, successful update
+- Delete confirm → signed out; Keep account backs out
+- Plan / Member since / User ID; Face ID unavailable copy on web (no toggle)
+
+Playwright: `e2e/web/account.spec.ts` (memory auth)  
+Maestro: `e2e/maestro/account.yaml` — memory-auth build only (`npm run ios:maestro`); do not run against the seeded Supabase demo user
+
 ## Web / iOS parity checklist (v1 success criteria)
 
 Walked against shared Expo Router screens (same UI package). Intentional platform splits are not bugs.

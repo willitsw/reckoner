@@ -24,6 +24,8 @@ export type MemoryAuthOptions = {
  */
 export function createMemoryAuthAdapter(options: MemoryAuthOptions = {}): AuthPort {
   let session: AuthSession | null = null;
+  /** Password from the last password sign-in / update; null after OAuth or sign-out. */
+  let currentPassword: string | null = null;
   const listeners = new Set<(s: AuthSession | null, event: AuthEvent) => void>();
   const oauth = options.oauth ?? { behavior: 'success' };
 
@@ -35,11 +37,12 @@ export function createMemoryAuthAdapter(options: MemoryAuthOptions = {}): AuthPo
     async getSession() {
       return session;
     },
-    async signInWithPassword(email, _password) {
+    async signInWithPassword(email, password) {
       session = {
         user: { id: 'local-dev-user', email },
         accessToken: 'memory-token',
       };
+      currentPassword = password;
       emit('signed-in');
       return session;
     },
@@ -60,17 +63,21 @@ export function createMemoryAuthAdapter(options: MemoryAuthOptions = {}): AuthPo
         user: { id: `memory-${provider}-user`, email },
         accessToken: `memory-${provider}-token`,
       };
+      currentPassword = null;
       emit('signed-in');
       return { status: 'signed-in', session };
     },
     async requestPasswordReset() {},
     async reauthenticate(password) {
       if (!session) throw new Error('Sign in to confirm this account.');
-      if (!password) throw new Error('That password does not match this account.');
+      if (!password || password !== currentPassword) {
+        throw new Error('That password does not match this account.');
+      }
     },
     async updatePassword(password) {
       if (!session) throw new Error('Sign in to update this password.');
       if (!password) throw new Error('Enter a new password.');
+      currentPassword = password;
     },
     async consumeAuthCallback(): Promise<AuthCallbackResult> {
       return { session, recovery: false, error: null };
@@ -80,6 +87,7 @@ export function createMemoryAuthAdapter(options: MemoryAuthOptions = {}): AuthPo
     },
     async signOut() {
       session = null;
+      currentPassword = null;
       emit('signed-out');
     },
     onAuthStateChange(listener) {

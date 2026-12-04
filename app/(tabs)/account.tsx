@@ -62,6 +62,10 @@ export default function AccountScreen() {
 
   useFocusEffect(
     useCallback(() => {
+      // Drop in-progress edits when returning to the tab so the field matches storage
+      // (e.g. a rejected too-long name still leaves the previous saved value).
+      setNameDirty(false);
+      setNameError(null);
       void load();
     }, [load]),
   );
@@ -131,8 +135,9 @@ export default function AccountScreen() {
     }
   }
 
+  // Enable when all three fields are filled so mismatch can surface on submit.
   const passwordReady =
-    Boolean(currentPassword) && Boolean(nextPassword) && nextPassword === confirmPassword && !passwordBusy;
+    Boolean(currentPassword) && Boolean(nextPassword) && Boolean(confirmPassword) && !passwordBusy;
 
   return (
     <ScrollView
@@ -141,13 +146,23 @@ export default function AccountScreen() {
       contentContainerStyle={styles.screen}>
       <Text style={[styles.title, { color: colors.text }]}>Account</Text>
 
-      {loadError ? <Text style={[styles.error, { color: colors.danger }]}>{loadError}</Text> : null}
+      {loadError ? (
+        <Text testID="account-load-error" style={[styles.error, { color: colors.danger }]}>
+          {loadError}
+        </Text>
+      ) : null}
 
       <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <Field label="Email" value={account?.email ?? 'Not set'} colors={colors} />
+        <Field
+          testID="account-email"
+          label="Email"
+          value={account?.email ?? 'Not set'}
+          colors={colors}
+        />
         <View style={[styles.field, { borderBottomColor: colors.border, borderBottomWidth: StyleSheet.hairlineWidth }]}>
           <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>Name</Text>
           <TextInput
+            testID="account-name"
             value={name}
             onChangeText={(value) => {
               setName(value);
@@ -160,9 +175,14 @@ export default function AccountScreen() {
             textContentType="name"
             style={[styles.input, { borderColor: colors.border, color: colors.text }]}
           />
-          {nameError ? <Text style={[styles.error, { color: colors.danger }]}>{nameError}</Text> : null}
+          {nameError ? (
+            <Text testID="account-name-error" style={[styles.error, { color: colors.danger }]}>
+              {nameError}
+            </Text>
+          ) : null}
           {nameDirty ? (
             <Pressable
+              testID="account-name-save"
               onPress={() => void onSaveName()}
               disabled={nameBusy}
               style={({ pressed }) => [
@@ -173,14 +193,34 @@ export default function AccountScreen() {
             </Pressable>
           ) : null}
         </View>
-        <Field label="Plan" value={account ? planLabel(account.plan) : 'Not available'} colors={colors} />
-        <Field label="Member since" value={formatWhen(account?.createdAt ?? null)} colors={colors} />
-        <Field label="User ID" value={account?.id ?? 'Not available'} colors={colors} mono last />
+        <Field
+          testID="account-plan"
+          label="Plan"
+          value={account ? planLabel(account.plan) : 'Not available'}
+          colors={colors}
+        />
+        <Field
+          testID="account-member-since"
+          label="Member since"
+          value={formatWhen(account?.createdAt ?? null)}
+          colors={colors}
+        />
+        <Field
+          testID="account-user-id"
+          label="User ID"
+          value={account?.id ?? 'Not available'}
+          colors={colors}
+          mono
+          last
+        />
       </View>
 
-      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <View
+        testID="account-password-card"
+        style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <Text style={[styles.cardTitle, { color: colors.text }]}>Password</Text>
         <TextInput
+          testID="account-password-current"
           value={currentPassword}
           onChangeText={setCurrentPassword}
           placeholder="Current password"
@@ -190,6 +230,7 @@ export default function AccountScreen() {
           style={[styles.input, { borderColor: colors.border, color: colors.text }]}
         />
         <TextInput
+          testID="account-password-next"
           value={nextPassword}
           onChangeText={setNextPassword}
           placeholder="New password"
@@ -199,6 +240,7 @@ export default function AccountScreen() {
           style={[styles.input, { borderColor: colors.border, color: colors.text }]}
         />
         <TextInput
+          testID="account-password-confirm"
           value={confirmPassword}
           onChangeText={setConfirmPassword}
           placeholder="Confirm new password"
@@ -207,9 +249,18 @@ export default function AccountScreen() {
           textContentType="newPassword"
           style={[styles.input, { borderColor: colors.border, color: colors.text }]}
         />
-        {passwordNotice ? <Text style={{ color: colors.textSecondary }}>{passwordNotice}</Text> : null}
-        {passwordError ? <Text style={[styles.error, { color: colors.danger }]}>{passwordError}</Text> : null}
+        {passwordNotice ? (
+          <Text testID="account-password-notice" style={{ color: colors.textSecondary }}>
+            {passwordNotice}
+          </Text>
+        ) : null}
+        {passwordError ? (
+          <Text testID="account-password-error" style={[styles.error, { color: colors.danger }]}>
+            {passwordError}
+          </Text>
+        ) : null}
         <Pressable
+          testID="account-password-submit"
           onPress={() => void onChangePassword()}
           disabled={!passwordReady}
           style={({ pressed }) => [
@@ -231,18 +282,25 @@ export default function AccountScreen() {
         </Text>
       </View>
 
-      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <View
+        testID="account-lock-card"
+        style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <Text style={[styles.cardTitle, { color: colors.text }]}>
           {appLock.available ? appLock.label : 'Face ID'}
         </Text>
-        <Text style={{ color: colors.textSecondary, lineHeight: 20 }}>
+        <Text testID="account-lock-copy" style={{ color: colors.textSecondary, lineHeight: 20 }}>
           {appLock.available
             ? `Ask for ${appLock.label} when you open Reckoner. This does not replace your password.`
             : 'Biometrics unavailable on this device/platform.'}
         </Text>
-        {lockError ? <Text style={[styles.error, { color: colors.danger }]}>{lockError}</Text> : null}
+        {lockError ? (
+          <Text testID="account-lock-error" style={[styles.error, { color: colors.danger }]}>
+            {lockError}
+          </Text>
+        ) : null}
         {appLock.available ? (
           <Pressable
+            testID="account-lock-toggle"
             onPress={() => void onToggleLock()}
             disabled={lockBusy}
             style={({ pressed }) => [
@@ -260,7 +318,9 @@ export default function AccountScreen() {
         ) : null}
       </View>
 
-      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      <View
+        testID="account-delete-card"
+        style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <Text style={[styles.cardTitle, { color: colors.text }]}>Delete account</Text>
         <Text style={{ color: colors.textSecondary, lineHeight: 20 }}>
           {confirming
@@ -270,6 +330,7 @@ export default function AccountScreen() {
 
         {confirming ? (
           <TextInput
+            testID="account-delete-password"
             value={deletePassword}
             onChangeText={setDeletePassword}
             placeholder="Password"
@@ -281,12 +342,15 @@ export default function AccountScreen() {
         ) : null}
 
         {deleteError ? (
-          <Text style={[styles.error, { color: colors.danger }]}>{deleteError}</Text>
+          <Text testID="account-delete-error" style={[styles.error, { color: colors.danger }]}>
+            {deleteError}
+          </Text>
         ) : null}
 
         {confirming ? (
           <View style={styles.actions}>
             <Pressable
+              testID="account-delete-confirm"
               onPress={() => void onDelete()}
               disabled={busy || !deletePassword}
               style={({ pressed }) => [
@@ -296,6 +360,7 @@ export default function AccountScreen() {
               <Text style={styles.dangerLabel}>{busy ? 'Deleting…' : 'Delete account'}</Text>
             </Pressable>
             <Pressable
+              testID="account-delete-keep"
               onPress={() => {
                 setConfirming(false);
                 setDeletePassword('');
@@ -312,6 +377,7 @@ export default function AccountScreen() {
           </View>
         ) : (
           <Pressable
+            testID="account-delete"
             onPress={() => setConfirming(true)}
             style={({ pressed }) => [
               styles.secondaryButton,
@@ -336,12 +402,14 @@ export default function AccountScreen() {
 }
 
 function Field({
+  testID,
   label,
   value,
   colors,
   mono,
   last,
 }: {
+  testID?: string;
   label: string;
   value: string;
   colors: (typeof Colors)['light'];
@@ -350,6 +418,7 @@ function Field({
 }) {
   return (
     <View
+      testID={testID}
       style={[
         styles.field,
         !last && { borderBottomColor: colors.border, borderBottomWidth: StyleSheet.hairlineWidth },
