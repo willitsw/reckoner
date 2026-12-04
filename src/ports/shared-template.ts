@@ -99,6 +99,14 @@ export type ImportToLibraryResult = {
 export interface SharedTemplatePort {
   /** Published snapshot only; returns null when missing or unpublished. */
   getBySlug(category: TemplateCategory, slug: string): Promise<PublicSharedTemplate | null>;
+  /**
+   * Author lookup: published snapshot for a private source process, if any.
+   * Returns null when missing, unpublished, or not owned by `publisherUserId`.
+   */
+  getBySourceProcess(
+    processId: ProcessId,
+    publisherUserId: UserId,
+  ): Promise<PublicSharedTemplate | null>;
   listPublic(filter?: ListPublicSharedTemplatesFilter): Promise<PublicSharedTemplate[]>;
   /** Authz: publisher must own the process. Snapshots nested owned includes. */
   publishFromProcess(

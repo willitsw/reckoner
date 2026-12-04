@@ -220,6 +220,36 @@ describe('DI container wiring', () => {
     assert.equal(JSON.stringify(loaded).includes('publisherUserId'), false);
   });
 
+  it('wires sharedTemplate memory adapter for publish confirmation', async () => {
+    const container = getContainer();
+    const session = await container.auth.signInWithPassword('publisher@example.com', 'secret');
+    const process = await container.processes.createProcess({
+      ownerId: session.user.id,
+      title: 'Publish wiring',
+      notes: 'Confirm DI snapshot path',
+    });
+    await container.processes.createStep({
+      processId: process.id,
+      body: 'Do the thing',
+      notes: 'Tip',
+      url: 'https://example.com/tip',
+    });
+
+    const published = await container.sharedTemplate.publishFromProcess(process.id, {
+      category: 'other',
+      slug: 'publish-wiring',
+      attributionName: 'Publisher',
+      publisherUserId: session.user.id,
+    });
+    assert.equal(published.slug, 'publish-wiring');
+    assert.equal(
+      (await container.sharedTemplate.getBySourceProcess(process.id, session.user.id))?.id,
+      published.id,
+    );
+    await container.sharedTemplate.unpublish(published.id);
+    assert.equal(await container.sharedTemplate.getBySourceProcess(process.id, session.user.id), null);
+  });
+
   it('uses memory process/run adapters when only PowerSync URL is set', async () => {
     setPowerSyncUrl();
     const container = getContainer();
