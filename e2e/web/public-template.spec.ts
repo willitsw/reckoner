@@ -65,23 +65,18 @@ const nestedCameraSeed = {
 };
 
 test.describe('public template page', () => {
-  test('renders crawlable brand, title, attribution, outline, and CTA without auth', async ({
+  test('official Reckoner seed renders brand, title, attribution, outline, and CTA', async ({
     page,
   }) => {
-    // Full navigation remounts the JS bundle and clears memory adapters, so seed
-    // on the public page itself; the E2E seam dispatches a refresh event.
+    // DI seeds official launch niches into the memory SharedTemplate adapter.
     await page.goto('/t/photography/camera-bag-pack-out');
     await expect(byTestId(page, 'public-template-screen')).toBeVisible();
-    await expect(byTestId(page, 'public-template-missing')).toBeVisible();
-
-    await seedE2ESharedTemplate(page, nestedCameraSeed);
-
     await expect(byTestId(page, 'public-template-title')).toHaveText('Camera bag pack-out');
     await expect(byTestId(page, 'public-template-attribution')).toContainText('Reckoner');
     await expect(byTestId(page, 'public-template-summary')).toContainText('Weekend shoot kit');
     await expect(byTestId(page, 'public-template-cta')).toBeVisible();
     await expect(page.getByText('Charge spare batteries')).toBeVisible();
-    await expect(byTestId(page, 'public-template-nested-nested_body')).toContainText(
+    await expect(byTestId(page, 'public-template-nested-camera-body')).toContainText(
       'Camera body check',
     );
     await expect(page.getByText('Insert charged battery')).toBeVisible();
@@ -102,8 +97,45 @@ test.describe('public template page', () => {
 
     await byTestId(page, 'public-template-cta').click();
     await expect(byTestId(page, 'early-access-screen')).toBeVisible();
-    expect(page.url()).toContain('template_id=tmpl_e2e_camera');
+    expect(page.url()).toContain('template_id=tmpl_official_photography_camera-bag-pack-out');
     expect(page.url()).toContain('source=public_template');
+  });
+
+  test('E2E seed seam can publish an extra slug and refresh the page', async ({ page }) => {
+    await page.goto('/t/makers/e2e-only-template');
+    await expect(byTestId(page, 'public-template-screen')).toBeVisible();
+    await expect(byTestId(page, 'public-template-missing')).toBeVisible();
+
+    await seedE2ESharedTemplate(page, {
+      id: 'tmpl_e2e_makers',
+      category: 'makers',
+      slug: 'e2e-only-template',
+      attributionName: 'Reckoner',
+      title: 'E2E makers checklist',
+      notes: 'Seeded only for Playwright seam coverage.',
+      hasNestedInclude: false,
+      processes: [
+        {
+          key: 'root',
+          title: 'E2E makers checklist',
+          notes: 'Seeded only for Playwright seam coverage.',
+          steps: [
+            {
+              body: 'Tighten the jig',
+              kind: 'action',
+              optional: false,
+              notes: '',
+              url: null,
+              position: 'a0',
+              childKey: null,
+            },
+          ],
+        },
+      ],
+    });
+
+    await expect(byTestId(page, 'public-template-title')).toHaveText('E2E makers checklist');
+    await expect(page.getByText('Tighten the jig')).toBeVisible();
   });
 
   test('missing slug shows not-found state without forcing sign-in', async ({ page }) => {
