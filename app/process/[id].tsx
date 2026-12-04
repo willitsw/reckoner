@@ -15,8 +15,8 @@ import { useColorScheme } from '@/components/useColorScheme';
 import { processTitle } from '@/src/domain/process-title';
 import type { MediaAsset, Process, ProcessId, Step, StepKind } from '@/src/domain/types';
 import { getContainer } from '@/src/di/container';
-import { createProcessWithEntitlement } from '@/src/modules/billing/create-process-with-entitlement';
 import { IncludePicker } from '@/src/modules/process/include-picker';
+import { createAndAttachInclude } from '@/src/modules/process/create-and-attach-include';
 import { AudioStrip } from '@/src/modules/process/audio-strip';
 import { MediaStrip } from '@/src/modules/process/media-strip';
 import { positionAfterMove } from '@/src/modules/process/order';
@@ -366,18 +366,10 @@ export default function ProcessDetailScreen() {
           }}
           onCreate={async () => {
             const { processes, entitlements } = getContainer();
-            const created = await createProcessWithEntitlement(entitlements, processes, {
+            const created = await createAndAttachInclude(entitlements, processes, {
               ownerId: process.ownerId,
-              title: '',
+              stepId: pickingStepId,
             });
-            try {
-              await processes.updateStep(pickingStepId, {
-                childProcessId: created.id,
-              });
-            } catch (error) {
-              await processes.deleteProcess(created.id);
-              throw error;
-            }
             setPickingStepId(null);
             router.push(`/process/${created.id}`);
           }}
