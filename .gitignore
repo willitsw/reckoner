@@ -45,6 +45,9 @@ yarn-error.*
 /android
 private-notes/
 
+# Supabase local cache
+supabase/.temp/
+
 # Playwright
 /test-results/
 /playwright-report/
