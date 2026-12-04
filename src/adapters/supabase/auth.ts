@@ -1,6 +1,10 @@
 import type { AuthChangeEvent, Session, SupabaseClient } from '@supabase/supabase-js';
 
 import { isUnreachableAuthError, mapAuthError } from '@/src/adapters/supabase/map-auth-error';
+import {
+  completeNativeAppleSignIn,
+  type AppleNativeAuth,
+} from '@/src/adapters/supabase/native-apple-sign-in';
 import type {
   AuthCallbackResult,
   AuthEvent,
@@ -32,6 +36,10 @@ export type SupabaseAuthAdapterOptions = {
   platform?: AuthPlatform;
   linking?: AuthLinking;
   webBrowser?: AuthWebBrowser;
+  /** Native Apple auth seam; defaults to expo-apple-authentication. */
+  appleAuth?: AppleNativeAuth;
+  createNonce?: () => string;
+  hashNonce?: (raw: string) => Promise<string>;
 };
 
 function defaultPlatform(): AuthPlatform {
@@ -48,6 +56,36 @@ function defaultLinking(): AuthLinking {
 function defaultWebBrowser(): AuthWebBrowser {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   return require('expo-web-browser') as AuthWebBrowser;
+}
+
+function defaultAppleAuth(): AppleNativeAuth {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const AppleAuthentication = require('expo-apple-authentication') as typeof import('expo-apple-authentication');
+  return {
+    isAvailableAsync: () => AppleAuthentication.isAvailableAsync(),
+    async signInAsync({ nonce }) {
+      const credential = await AppleAuthentication.signInAsync({
+        requestedScopes: [
+          AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+          AppleAuthentication.AppleAuthenticationScope.EMAIL,
+        ],
+        nonce,
+      });
+      return { identityToken: credential.identityToken };
+    },
+  };
+}
+
+function defaultCreateNonce(): string {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const Crypto = require('expo-crypto') as typeof import('expo-crypto');
+  return Crypto.randomUUID();
+}
+
+async function defaultHashNonce(raw: string): Promise<string> {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const Crypto = require('expo-crypto') as typeof import('expo-crypto');
+  return Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, raw);
 }
 
 function toAuthSession(session: Session | null): AuthSession | null {
@@ -97,8 +135,10 @@ function mapThrownAuthError(error: unknown): Error {
  * Supabase Auth adapter. Email/password, OAuth (Google/Apple), reset, and
  * email deep links. Feature UI must call AuthPort — never supabase-js.
  *
- * Expo Linking / WebBrowser and react-native Platform are injectable so Node
- * tests can drive the adapter without loading native modules.
+ * Expo Linking / WebBrowser / Platform and native Apple are injectable so Node
+ * tests can drive the adapter without loading native modules. On iOS, Apple uses
+ * native Sign in with Apple + `signInWithIdToken`; Google (and Apple when native
+ * is unavailable) uses WebBrowser OAuth.
  */
 export function createSupabaseAuthAdapter(
   client: SupabaseClient,
@@ -107,6 +147,11 @@ export function createSupabaseAuthAdapter(
   const platform = options.platform ?? defaultPlatform();
   const linking = options.linking ?? defaultLinking();
   const webBrowser = options.webBrowser ?? defaultWebBrowser();
+  const createNonce = options.createNonce ?? defaultCreateNonce;
+  const hashNonce = options.hashNonce ?? defaultHashNonce;
+  // Resolve native Apple only when the iOS Apple path runs so Node AuthPort
+  // tests that inject Platform/Linking/WebBrowser never load Expo Apple modules.
+  const resolveAppleAuth = () => options.appleAuth ?? defaultAppleAuth();
 
   webBrowser.maybeCompleteAuthSession();
 
@@ -210,6 +255,31 @@ export function createSupabaseAuthAdapter(
       // Apple SSO is iOS-only in product UI; no-op if somehow invoked on web.
       if (provider === 'apple' && platform.OS === 'web') {
         return { status: 'error', message: 'Sign in with Apple is available on iOS.' };
+      }
+
+      if (provider === 'apple' && platform.OS === 'ios') {
+        const nativeResult = await completeNativeAppleSignIn({
+          appleAuth: resolveAppleAuth(),
+          createNonce,
+          hashNonce,
+          exchangeIdToken: async ({ token, nonce }) => {
+            const { data, error } = await client.auth.signInWithIdToken({
+              provider: 'apple',
+              token,
+              nonce,
+            });
+            if (error) return { status: 'error', message: mapAuthError(error).message };
+            const session = toAuthSession(data.session);
+            if (!session) {
+              return { status: 'error', message: 'Sign in succeeded but no session was returned.' };
+            }
+            return { status: 'signed-in', session };
+          },
+        });
+        if (nativeResult.status !== 'unavailable') {
+          return nativeResult;
+        }
+        // Fall through to WebBrowser OAuth when native Apple auth is unavailable.
       }
 
       const redirectTo = linking.createURL('/');
