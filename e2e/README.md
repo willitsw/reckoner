@@ -107,7 +107,7 @@ These stay out of the green CI harness (device, OS, or cloud dependent). Follow-
 |-----|------------------|----------|
 | Definition **audio** E2E | Mic/AV cannot be stubbed in CI; UI + testIDs exist (see “Definition audio” above) | `reckoner-ws6` / play-on-run `reckoner-xer` |
 | True offline / sync / cross-device | Requires Supabase + PowerSync + network control | `reckoner-z1f` |
-| Face ID unlock path | Needs enrolled biometrics on a device; account lock toggle lacks dedicated testIDs for Maestro | `reckoner-jt4.1` |
+| Face ID unlock path | Needs enrolled biometrics on a device; lock toggle testIDs exist (`account-lock-toggle`) but unlock path is device-only | `reckoner-jt4.1` |
 | Native camera capture | Simulator/CI has no reliable camera; Camera control is iOS-only | intentional; not a web gap |
 | Sign in with Apple | Web intentionally omitted; App Store path | `reckoner-sv9`, `reckoner-1f1` |
 | Maestro in GitHub Actions | Needs simulator + app build; CI runs Playwright only | local `npm run test:e2e:maestro`; device verify `reckoner-jt4.3` |
