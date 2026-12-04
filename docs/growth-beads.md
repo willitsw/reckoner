@@ -228,6 +228,8 @@ analytics.
 
 **Goal:** Learn why activated users did or did not come back.
 
+**Script:** [`early-user-interview.md`](./early-user-interview.md)
+
 **Scope:**
 
 - Ask which hobby they used Reckoner for.
