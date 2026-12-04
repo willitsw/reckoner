@@ -2,13 +2,14 @@ import { PowerSyncDatabase } from '@powersync/web';
 import type { CommonPowerSyncDatabase } from '@powersync/common';
 
 import { AppSchema } from './schema';
+import { webPowerSyncWorkerOptions } from './web-workers';
 
 export async function openPlatformPowerSyncDatabase(): Promise<CommonPowerSyncDatabase> {
+  const workers = webPowerSyncWorkerOptions();
   const db = new PowerSyncDatabase({
     schema: AppSchema,
-    database: {
-      dbFilename: 'reckoner.db',
-    },
+    database: workers.database,
+    sync: workers.sync,
   });
   await db.init();
   return db;
