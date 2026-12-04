@@ -74,3 +74,22 @@ export async function addStep(page: Page, body: string) {
   await byTestId(page, 'process-add-step').click();
   await expect(page.locator(`[data-testid^="step-body-"][value="${body}"]`)).toBeVisible();
 }
+
+/** Resolve the step id for a body field currently on the process screen. */
+export async function stepIdForBody(page: Page, body: string) {
+  const field = page.locator(`[data-testid^="step-body-"][value="${body}"]`);
+  await expect(field).toBeVisible();
+  const testId = await field.getAttribute('data-testid');
+  if (!testId?.startsWith('step-body-')) {
+    throw new Error(`Expected step-body test id for "${body}", got ${testId}`);
+  }
+  return testId.slice('step-body-'.length);
+}
+
+/** Leave the process screen and reopen it from the library by title. */
+export async function reopenProcess(page: Page, title: string) {
+  await page.goBack();
+  await expect(byTestId(page, 'library-screen')).toBeVisible();
+  await page.getByText(title, { exact: true }).click();
+  await expect(byTestId(page, 'process-screen')).toBeVisible();
+}
