@@ -151,19 +151,14 @@ test.describe('public template page', () => {
     await page.goto('/t/photography/camera-bag-pack-out');
     await expect(byTestId(page, 'public-template-screen')).toBeVisible();
 
-    await seedE2ESharedTemplate(page, {
-      ...nestedCameraSeed,
-      id: 'tmpl_e2e_import',
-    });
-
     await expect(byTestId(page, 'public-template-cta')).toHaveText('Import to Reckoner');
     await byTestId(page, 'public-template-cta').click();
     await expect(byTestId(page, 'early-access-screen')).toBeVisible();
-    expect(page.url()).toContain('template_id=tmpl_e2e_import');
+    expect(page.url()).toContain('template_id=tmpl_official_photography_camera-bag-pack-out');
 
     await byTestId(page, 'early-access-sign-in-link').click();
     await expect(byTestId(page, 'sign-in-screen')).toBeVisible();
-    expect(page.url()).toContain('template_id=tmpl_e2e_import');
+    expect(page.url()).toContain('template_id=tmpl_official_photography_camera-bag-pack-out');
 
     await typeInto(page, 'sign-in-email', 'import-e2e@example.com');
     await typeInto(page, 'sign-in-password', 'secret-password');
