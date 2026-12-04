@@ -46,16 +46,16 @@ test.describe('publish confirmation UI', () => {
     await expect(page.getByText('Insert charged battery')).toBeVisible();
 
     await byTestId(page, 'publish-confirmation-category-photography').click();
-    await typeInto(page, 'publish-confirmation-slug', 'camera-bag-pack-out');
+    await typeInto(page, 'publish-confirmation-slug', 'camera-bag-pack-out-e2e');
     await typeInto(page, 'publish-confirmation-attribution', 'Alex Photographer');
     await expect(byTestId(page, 'publish-confirmation-path')).toContainText(
-      '/t/photography/camera-bag-pack-out',
+      '/t/photography/camera-bag-pack-out-e2e',
     );
 
     await byTestId(page, 'publish-confirmation-submit').click();
     await expect(byTestId(page, 'publish-confirmation-published')).toBeVisible();
     await expect(byTestId(page, 'publish-confirmation-published')).toContainText(
-      '/t/photography/camera-bag-pack-out',
+      '/t/photography/camera-bag-pack-out-e2e',
     );
 
     await byTestId(page, 'publish-confirmation-unpublish').click();
