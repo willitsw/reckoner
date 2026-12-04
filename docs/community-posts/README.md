@@ -1,0 +1,18 @@
+# Community template posts (GROWTH-002)
+
+Draft posts that lead with a useful hobby checklist, then a short Reckoner
+mention and early-access path. Use these as copy for Reddit, Discord, clubs, or
+newsletters — adapt tone to each community’s self-promotion rules
+([GROWTH-005](../growth-beads.md#growth-005-plan-the-community-posting-checklist)).
+
+| Draft | Niche |
+| --- | --- |
+| [camera-bag-weekend-shoot.md](./camera-bag-weekend-shoot.md) | Photography |
+| [bike-tune-up-long-ride.md](./bike-tune-up-long-ride.md) | Cycling |
+| [3d-printer-maintenance.md](./3d-printer-maintenance.md) | 3D printing |
+
+Early-access path in every draft: `/early-access`
+
+Related: [`marketing-plan.md`](../marketing-plan.md),
+[`launch-templates.ts`](../../src/dev/launch-templates.ts),
+[`demo-asset.md`](../demo-asset.md).
