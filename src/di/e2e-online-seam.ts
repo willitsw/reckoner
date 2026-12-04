@@ -21,6 +21,10 @@ export type ReckonerE2EOnlineSeam = {
   drainUploads: () => Promise<MediaUploadDrainResult>;
   listPending: () => Promise<PendingMediaUpload[]>;
   seedSharedTemplate: (input: SeedPublishedSharedTemplateInput) => PublicSharedTemplate;
+  /** Opaque pending template-import intent (tests / diagnostics). */
+  loadPendingTemplateImport?: () => Promise<{ templateId: string; category?: string } | null>;
+  /** List live process titles for an owner (tests / diagnostics). */
+  listProcessTitles?: (ownerId: string) => Promise<string[]>;
 };
 
 const E2E_FLAG = 'EXPO_PUBLIC_E2E';
@@ -50,6 +54,8 @@ export function installE2EOnlineSeam(deps: {
   drain: () => Promise<MediaUploadDrainResult>;
   listPending: () => Promise<PendingMediaUpload[]>;
   seedSharedTemplate: (input: SeedPublishedSharedTemplateInput) => PublicSharedTemplate;
+  loadPendingTemplateImport?: () => Promise<{ templateId: string; category?: string } | null>;
+  listProcessTitles?: (ownerId: string) => Promise<string[]>;
 }): void {
   if (!isE2EHarnessEnabled()) return;
   if (typeof globalThis === 'undefined') return;
@@ -68,6 +74,8 @@ export function installE2EOnlineSeam(deps: {
       }
       return seeded;
     },
+    loadPendingTemplateImport: deps.loadPendingTemplateImport,
+    listProcessTitles: deps.listProcessTitles,
   };
 
   (globalThis as typeof globalThis & { __reckonerE2E?: ReckonerE2EOnlineSeam }).__reckonerE2E =
