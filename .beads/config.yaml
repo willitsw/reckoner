@@ -72,4 +72,4 @@
 # - github.token    → use GITHUB_TOKEN env var instead
 
 sync:
-    remote: "git+https://x-access-token:ghs_1210556_eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdWQiOiJhdXRobmQiLCJjdHgiOiJIb0JJSzJ3OEJGOXVWVFVHOHVsb3hJOFZNNFd0ZUFENWtXN0dSbDZMdjNJMzVWejhBWDE5VTJFSG9wTHY5S0UiLCJleHAiOjE3OTY0MTc2MTksImlhdCI6MTc5NjQxNDAxOSwiaXNzIjoiZ2l0aHViIiwianRpIjoiMTlhZTMyYTctYjJkMS00YTFiLTkyNGItMDI0NjgzYjVkMmMwIiwidmVyIjozfQ.bS9hXFNXMFFNVKvRwMPapBBXMYx44rJdTJYPYUBULJIYzqnW-rehJXAfeHuB0stYnppNOZrdOQ88aasy_joteQ@github.com/willitsw/reckoner"
+    remote: "git+https://github.com/willitsw/reckoner.git"
