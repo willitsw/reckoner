@@ -217,10 +217,13 @@ export default function PublicTemplateScreen() {
 
   function onImportCta() {
     const templateId = template?.id;
-    const query = templateId
-      ? `?source=public_template&template_id=${encodeURIComponent(templateId)}`
-      : '?source=public_template';
-    router.push(`/early-access${query}`);
+    router.push({
+      pathname: '/early-access',
+      params: {
+        source: 'public_template',
+        ...(templateId ? { template_id: templateId } : {}),
+      },
+    });
   }
 
   return (
