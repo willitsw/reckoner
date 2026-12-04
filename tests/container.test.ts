@@ -176,6 +176,8 @@ describe('DI container wiring', () => {
       source: 'blank',
     });
     await container.analytics.identify('user_1');
+    assert.equal(container.activationLedger.claimFirst('user_1', 'sign_in'), true);
+    assert.equal(container.activationLedger.claimFirst('user_1', 'sign_in'), false);
   });
 
   it('wires growth attribution handoff store (device-local, no vendor)', async () => {
