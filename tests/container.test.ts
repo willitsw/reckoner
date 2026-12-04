@@ -164,6 +164,20 @@ describe('DI container wiring', () => {
     assert.equal((await container.earlyAccess.list()).length, 1);
   });
 
+  it('wires analytics as a no-op by default (no network or credentials)', async () => {
+    delete process.env.EXPO_PUBLIC_ANALYTICS_CONSOLE;
+    const container = getContainer();
+    await container.analytics.track('process_created', {
+      event_version: 1,
+      surface: 'app',
+      user_id: 'user_1',
+      process_id: 'proc_1',
+      is_first_process: true,
+      source: 'blank',
+    });
+    await container.analytics.identify('user_1');
+  });
+
   it('uses memory process/run adapters when only PowerSync URL is set', async () => {
     setPowerSyncUrl();
     const container = getContainer();

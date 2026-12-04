@@ -3,6 +3,10 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { createExpoBiometricAdapter } from '@/src/adapters/expo/biometric';
 import { createHttpEarlyAccessSignupAdapter } from '@/src/adapters/http/early-access-signup';
 import { createMemoryAccountAdapter } from '@/src/adapters/memory/account';
+import {
+  createConsoleAnalyticsAdapter,
+  createNoOpAnalyticsAdapter,
+} from '@/src/adapters/memory/analytics';
 import { createMemoryAuthAdapter } from '@/src/adapters/memory/auth';
 import { createMemoryEarlyAccessSignupAdapter } from '@/src/adapters/memory/early-access-signup';
 import { createAlwaysFreeEntitlement } from '@/src/adapters/memory/entitlement';
@@ -24,6 +28,7 @@ import {
 import { installE2EOnlineSeam, readIsOnline } from '@/src/di/e2e-online-seam';
 import { withLocalWipe, withSignOutLocalWipe } from '@/src/modules/account/with-local-wipe';
 import type { AccountPort } from '@/src/ports/account';
+import type { AnalyticsPort } from '@/src/ports/analytics';
 import type { AuthPort } from '@/src/ports/auth';
 import type { BiometricPort } from '@/src/ports/biometric';
 import type { EarlyAccessSignupPort } from '@/src/ports/early-access-signup';
@@ -45,6 +50,11 @@ export type AppContainer = {
   entitlements: EntitlementPort;
   /** Early-access waitlist (landing page). HTTP when submit URL is set; else memory. */
   earlyAccess: EarlyAccessSignupPort;
+  /**
+   * Product analytics (METRICS-002). No-op by default; console when
+   * EXPO_PUBLIC_ANALYTICS_CONSOLE=1. Never a vendor SDK in feature code.
+   */
+  analytics: AnalyticsPort;
   /** True when Supabase env is present. */
   supabaseConfigured: boolean;
   /** True when PowerSync + Supabase env select the sync process/run adapters. */
@@ -126,6 +136,13 @@ export function getContainer(): AppContainer {
     ? createHttpEarlyAccessSignupAdapter({ submitUrl: earlyAccessSubmitUrl })
     : createMemoryEarlyAccessSignupAdapter();
 
+  // No vendor yet (METRICS-002). Console for local inspection; no-op otherwise —
+  // never sends production analytics or needs credentials.
+  const analytics: AnalyticsPort =
+    process.env.EXPO_PUBLIC_ANALYTICS_CONSOLE === '1'
+      ? createConsoleAnalyticsAdapter()
+      : createNoOpAnalyticsAdapter();
+
   container = {
     auth: withSignOutLocalWipe(auth, processes, wipeExtras),
     account: withLocalWipe(account, processes, wipeExtras),
@@ -136,6 +153,7 @@ export function getContainer(): AppContainer {
     mediaUploadQueue,
     entitlements: createAlwaysFreeEntitlement(),
     earlyAccess,
+    analytics,
     supabaseConfigured: supabase !== null,
     powerSyncConfigured,
   };
