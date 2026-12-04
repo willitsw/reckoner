@@ -75,6 +75,19 @@ export async function addStep(page: Page, body: string) {
   await expect(page.locator(`[data-testid^="step-body-"][value="${body}"]`)).toBeVisible();
 }
 
+/** Open the include picker on the current process step and pick a candidate by title. */
+export async function includeProcessByTitle(page: Page, title: string) {
+  await byTestId(page, 'process-dismiss-keyboard').click();
+  await byTestId(page, 'step-include').click();
+  await expect(byTestId(page, 'include-picker')).toBeVisible();
+  await page
+    .locator('[data-testid^="include-picker-row-"]')
+    .filter({ hasText: title })
+    .click();
+  await expect(byTestId(page, 'step-include-open')).toBeVisible();
+  await expect(page.getByText(`Includes ${title}`)).toBeVisible();
+}
+
 /** Resolve the step id for a body field currently on the process screen. */
 export async function stepIdForBody(page: Page, body: string) {
   const field = page.locator(`[data-testid^="step-body-"][value="${body}"]`);
