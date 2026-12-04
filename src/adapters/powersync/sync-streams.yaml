@@ -1,4 +1,5 @@
-# Deploy to the PowerSync instance linked to Supabase (infra follow-up).
+# Source of truth for PowerSync Sync Streams (owner-scoped via auth.user_id()).
+# If the dashboard drifts, re-deploy from this file — see README.md → Infra (verify).
 # Prefer Sync Streams; equivalent legacy Sync Rules are in .plans/powersync-spike.md.
 streams:
   user_data:

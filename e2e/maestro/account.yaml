@@ -1,0 +1,80 @@
+# Account screen: plan/user id, name save, password mismatch + success, delete to signed-out.
+# Requires a memory-auth build (`npm run ios:maestro`) — password update and delete mutate
+# the session and must not run against the seeded Supabase demo user.
+# Face ID unavailable copy is covered on web in e2e/web/account.spec.ts (native may show a toggle).
+appId: ${MAESTRO_APP_ID}
+---
+- runFlow: flows/sign-in.yaml
+- tapOn:
+    id: "tab-account"
+- assertVisible:
+    id: "account-screen"
+- assertVisible:
+    id: "account-plan"
+- assertVisible: "Free"
+- assertVisible:
+    id: "account-user-id"
+
+- tapOn:
+    id: "account-name"
+- eraseText
+- inputText: "Ada Lovelace"
+- assertVisible:
+    id: "account-name-save"
+- tapOn:
+    id: "account-name-save"
+- assertNotVisible:
+    id: "account-name-save"
+
+- scrollUntilVisible:
+    element:
+      id: "account-password-current"
+- tapOn:
+    id: "account-password-current"
+- inputText: "reckoner-dev-1"
+- tapOn:
+    id: "account-password-next"
+- inputText: "next-secret"
+- tapOn:
+    id: "account-password-confirm"
+- inputText: "different-secret"
+- tapOn:
+    id: "account-password-submit"
+- assertVisible: "Passwords do not match."
+
+- tapOn:
+    id: "account-password-current"
+- eraseText
+- inputText: "reckoner-dev-1"
+- tapOn:
+    id: "account-password-next"
+- eraseText
+- inputText: "next-secret"
+- tapOn:
+    id: "account-password-confirm"
+- eraseText
+- inputText: "next-secret"
+- tapOn:
+    id: "account-password-submit"
+- assertVisible: "Password updated."
+
+- scrollUntilVisible:
+    element:
+      id: "account-delete"
+- tapOn:
+    id: "account-delete"
+- assertVisible:
+    id: "account-delete-password"
+- tapOn:
+    id: "account-delete-keep"
+- assertVisible:
+    id: "account-delete"
+- tapOn:
+    id: "account-delete"
+- tapOn:
+    id: "account-delete-password"
+- inputText: "next-secret"
+- tapOn:
+    id: "account-delete-confirm"
+- assertVisible:
+    id: "sign-in-screen"
