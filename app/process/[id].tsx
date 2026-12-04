@@ -208,6 +208,17 @@ export default function ProcessDetailScreen() {
                 ]}>
                 <Text style={{ color: colors.text, fontWeight: '600' }}>Archive</Text>
               </Pressable>
+              <Pressable
+                testID="process-publish"
+                onPress={() =>
+                  router.push({ pathname: '/publish/[id]', params: { id: process.id } })
+                }
+                style={({ pressed }) => [
+                  styles.tool,
+                  { borderColor: colors.border, opacity: pressed ? 0.7 : 1 },
+                ]}>
+                <Text style={{ color: colors.text, fontWeight: '600' }}>Publish</Text>
+              </Pressable>
             </>
           )}
         </View>

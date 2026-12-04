@@ -92,6 +92,10 @@ function RootLayoutNav() {
             name="process/[id]"
             options={{ title: 'Process', headerBackTitle: 'Library' }}
           />
+          <Stack.Screen
+            name="publish/[id]"
+            options={{ title: 'Publish template', headerBackTitle: 'Process' }}
+          />
           <Stack.Screen name="run/[id]" options={{ title: 'Run' }} />
         </Stack>
       )}

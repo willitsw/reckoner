@@ -1,4 +1,5 @@
 import type { ProcessId, UserId } from '@/src/domain/types';
+import { snapshotFromProcess } from '@/src/modules/shared-template/snapshot-from-process';
 import type { ProcessRepository } from '@/src/ports/process-repository';
 import type {
   ImportToLibraryResult,
@@ -114,98 +115,6 @@ export function createMemorySharedTemplateAdapter(
     return existing;
   }
 
-  async function snapshotFromProcess(
-    processId: ProcessId,
-    publisherUserId: UserId,
-  ): Promise<{ rootKey: string; processes: PublicTemplateProcess[]; hasNestedInclude: boolean }> {
-    const root = await processes.getProcess(processId);
-    if (!root || root.deletedAt) {
-      throw new Error(`Process not found: ${processId}`);
-    }
-    if (root.ownerId !== publisherUserId) {
-      throw new Error('Only the process owner can publish a shared template.');
-    }
-
-    const keyByProcessId = new Map<ProcessId, string>();
-    const orderedIds: ProcessId[] = [];
-    const visited = new Set<ProcessId>();
-    const queue: ProcessId[] = [processId];
-
-    while (queue.length > 0) {
-      const currentId = queue.shift() as ProcessId;
-      if (visited.has(currentId)) continue;
-      visited.add(currentId);
-
-      const current = await processes.getProcess(currentId);
-      if (!current || current.deletedAt) {
-        if (currentId === processId) {
-          throw new Error(`Process not found: ${processId}`);
-        }
-        // Unreadable nested edges are omitted from the snapshot (v1).
-        continue;
-      }
-      if (current.ownerId !== publisherUserId) {
-        if (currentId === processId) {
-          throw new Error('Only the process owner can publish a shared template.');
-        }
-        // Cross-owner includes are out of scope for v1 — omit the edge.
-        continue;
-      }
-
-      const key = currentId === processId ? 'root' : `nested_${keyByProcessId.size}`;
-      keyByProcessId.set(currentId, key);
-      orderedIds.push(currentId);
-
-      const steps = await processes.listSteps(currentId);
-      for (const step of steps) {
-        if (step.childProcessId && !visited.has(step.childProcessId)) {
-          queue.push(step.childProcessId);
-        }
-      }
-    }
-
-    if (!keyByProcessId.has(processId)) {
-      throw new Error('Only the process owner can publish a shared template.');
-    }
-
-    const snapshotProcesses: PublicTemplateProcess[] = [];
-    let hasNestedInclude = false;
-
-    for (const idForProcess of orderedIds) {
-      const process = await processes.getProcess(idForProcess);
-      if (!process) continue;
-      const key = keyByProcessId.get(idForProcess) as string;
-      const steps = await processes.listSteps(idForProcess);
-      snapshotProcesses.push({
-        key,
-        title: process.title,
-        notes: process.notes,
-        steps: steps.map((step) => {
-          let childKey: string | null = null;
-          if (step.childProcessId) {
-            childKey = keyByProcessId.get(step.childProcessId) ?? null;
-            if (childKey) hasNestedInclude = true;
-          }
-          return {
-            body: step.body,
-            kind: step.kind,
-            optional: step.optional,
-            notes: step.notes,
-            url: step.url,
-            position: step.position,
-            childKey,
-          };
-        }),
-      });
-    }
-
-    return {
-      rootKey: keyByProcessId.get(processId) as string,
-      processes: snapshotProcesses,
-      hasNestedInclude,
-    };
-  }
-
   return {
     seedPublished(input: SeedPublishedSharedTemplateInput): PublicSharedTemplate {
       const slug = input.slug.trim();
@@ -246,6 +155,16 @@ export function createMemorySharedTemplateAdapter(
       return toPublic(found);
     },
 
+    async getBySourceProcess(processId, publisherUserId) {
+      const found = [...templates.values()].find(
+        (template) =>
+          template.sourceProcessId === processId &&
+          template.publisherUserId === publisherUserId &&
+          template.status === 'published',
+      );
+      return found ? toPublic(found) : null;
+    },
+
     async listPublic(filter: ListPublicSharedTemplatesFilter = {}) {
       const query = filter.query?.trim().toLowerCase() ?? '';
       return [...templates.values()]
@@ -272,7 +191,7 @@ export function createMemorySharedTemplateAdapter(
         throw new Error(`A published template already uses slug "${slug}" in this category.`);
       }
 
-      const snapshot = await snapshotFromProcess(processId, options.publisherUserId);
+      const snapshot = await snapshotFromProcess(processes, processId, options.publisherUserId);
       const timestamp = nowIso();
       const record: StoredSharedTemplate = {
         id: existingSlug?.id ?? id('tmpl'),
@@ -316,7 +235,7 @@ export function createMemorySharedTemplateAdapter(
         throw new Error(`A published template already uses slug "${slug}" in this category.`);
       }
 
-      const snapshot = await snapshotFromProcess(processId, options.publisherUserId);
+      const snapshot = await snapshotFromProcess(processes, processId, options.publisherUserId);
       const timestamp = nowIso();
       const record: StoredSharedTemplate = {
         ...existing,
