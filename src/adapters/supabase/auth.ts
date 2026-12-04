@@ -1,9 +1,15 @@
 import type { AuthChangeEvent, Session, SupabaseClient } from '@supabase/supabase-js';
+import * as AppleAuthentication from 'expo-apple-authentication';
+import * as Crypto from 'expo-crypto';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 
 import { isUnreachableAuthError, mapAuthError } from '@/src/adapters/supabase/map-auth-error';
+import {
+  completeNativeAppleSignIn,
+  type AppleNativeAuth,
+} from '@/src/adapters/supabase/native-apple-sign-in';
 import type {
   AuthCallbackResult,
   AuthEvent,
@@ -15,6 +21,32 @@ import type {
 } from '@/src/ports/auth';
 
 WebBrowser.maybeCompleteAuthSession();
+
+/** Optional seams for tests; production uses Expo + WebBrowser defaults. */
+export type SupabaseAuthAdapterOptions = {
+  appleAuth?: AppleNativeAuth;
+  platformOS?: string;
+  createNonce?: () => string;
+  hashNonce?: (raw: string) => Promise<string>;
+};
+
+const defaultAppleAuth: AppleNativeAuth = {
+  isAvailableAsync: () => AppleAuthentication.isAvailableAsync(),
+  async signInAsync({ nonce }) {
+    const credential = await AppleAuthentication.signInAsync({
+      requestedScopes: [
+        AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+        AppleAuthentication.AppleAuthenticationScope.EMAIL,
+      ],
+      nonce,
+    });
+    return { identityToken: credential.identityToken };
+  },
+};
+
+async function defaultHashNonce(raw: string): Promise<string> {
+  return Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, raw);
+}
 
 function toAuthSession(session: Session | null): AuthSession | null {
   if (!session?.user) return null;
@@ -61,9 +93,19 @@ function mapThrownAuthError(error: unknown): Error {
 /**
  * Supabase Auth adapter. Email/password, OAuth (Google/Apple), reset, and
  * email deep links. Feature UI must call AuthPort — never supabase-js.
+ *
+ * On iOS, Apple uses native Sign in with Apple + `signInWithIdToken`.
+ * Google (and Apple fallback when native is unavailable) uses WebBrowser OAuth.
  */
-export function createSupabaseAuthAdapter(client: SupabaseClient): AuthPort {
+export function createSupabaseAuthAdapter(
+  client: SupabaseClient,
+  options: SupabaseAuthAdapterOptions = {},
+): AuthPort {
   let recoveryPending = false;
+  const platformOS = options.platformOS ?? Platform.OS;
+  const appleAuth = options.appleAuth ?? defaultAppleAuth;
+  const createNonce = options.createNonce ?? (() => Crypto.randomUUID());
+  const hashNonce = options.hashNonce ?? defaultHashNonce;
 
   client.auth.onAuthStateChange((event) => {
     if (event === 'PASSWORD_RECOVERY') recoveryPending = true;
@@ -161,8 +203,33 @@ export function createSupabaseAuthAdapter(client: SupabaseClient): AuthPort {
 
     async signInWithProvider(provider: OAuthProvider): Promise<SignInWithProviderResult> {
       // Apple SSO is iOS-only in product UI; no-op if somehow invoked on web.
-      if (provider === 'apple' && Platform.OS === 'web') {
+      if (provider === 'apple' && platformOS === 'web') {
         return { status: 'error', message: 'Sign in with Apple is available on iOS.' };
+      }
+
+      if (provider === 'apple' && platformOS === 'ios') {
+        const nativeResult = await completeNativeAppleSignIn({
+          appleAuth,
+          createNonce,
+          hashNonce,
+          exchangeIdToken: async ({ token, nonce }) => {
+            const { data, error } = await client.auth.signInWithIdToken({
+              provider: 'apple',
+              token,
+              nonce,
+            });
+            if (error) return { status: 'error', message: mapAuthError(error).message };
+            const session = toAuthSession(data.session);
+            if (!session) {
+              return { status: 'error', message: 'Sign in succeeded but no session was returned.' };
+            }
+            return { status: 'signed-in', session };
+          },
+        });
+        if (nativeResult.status !== 'unavailable') {
+          return nativeResult;
+        }
+        // Fall through to WebBrowser OAuth when native Apple auth is unavailable.
       }
 
       const redirectTo = Linking.createURL('/');
