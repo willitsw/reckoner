@@ -73,6 +73,22 @@ Maestro: `e2e/maestro/search.yaml`, `e2e/maestro/pin.yaml`
 Playwright: `e2e/web/nested-run.spec.ts` (include + nested run)  
 Maestro: `e2e/maestro/include.yaml`, `e2e/maestro/nested-run.yaml`
 
+## Pending upload indicators (Playwright only)
+
+Offline capture → pending row → drain → uploaded is covered in `e2e/web/pending-upload.spec.ts`.
+
+**Offline seam choice:** test-only composition-root override (`EXPO_PUBLIC_E2E=1` → `window.__reckonerE2E`), not Playwright `context.setOffline` and not pre-seeding the queue. Feature modules are not mocked; the DI root’s `isOnline` reads the override when set.
+
+## Run screen (start again / resume / empty / unavailable)
+
+- `start-again` — appears after a check; first press shows confirm; Cancel keeps checks; confirm clears checks and resets progress
+- `resume` — in-progress run → editor primary reads Resume; reopening restores checks
+- `run-empty` — no steps → empty copy, no progress counter
+- Unavailable include — deleted child shows Not available and does not complete the parent implicitly
+
+Playwright: `e2e/web/run-screen.spec.ts` (memory auth)  
+Maestro: keep nested-run / include flows; no separate Maestro for these secondary paths (device nested-run is `reckoner-jt4.3`)
+
 ## Account
 
 - Display name save / clear / too-long error; Save only when dirty

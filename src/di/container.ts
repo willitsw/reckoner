@@ -19,6 +19,7 @@ import {
   createSupabaseStorageMediaRepository,
   readLocalMediaFile,
 } from '@/src/adapters/supabase/media-repository';
+import { installE2EOnlineSeam, readIsOnline } from '@/src/di/e2e-online-seam';
 import { withLocalWipe, withSignOutLocalWipe } from '@/src/modules/account/with-local-wipe';
 import type { AccountPort } from '@/src/ports/account';
 import type { AuthPort } from '@/src/ports/auth';
@@ -103,13 +104,14 @@ export function getContainer(): AppContainer {
   const mediaUploadQueue = createMemoryMediaUploadQueue({
     media: uploadMedia,
     // Navigator is unavailable in some RN/Node contexts; default online and let
-    // Storage failures drive retry/backoff. UI bead can inject a sharper signal.
-    isOnline: () => {
-      if (typeof navigator !== 'undefined' && typeof navigator.onLine === 'boolean') {
-        return navigator.onLine;
-      }
-      return true;
-    },
+    // Storage failures drive retry/backoff. Playwright can override via the
+    // composition-root E2E seam (EXPO_PUBLIC_E2E=1 → window.__reckonerE2E).
+    isOnline: readIsOnline,
+  });
+
+  installE2EOnlineSeam({
+    drain: () => mediaUploadQueue.drain(),
+    listPending: () => mediaUploadQueue.listPending(),
   });
 
   const wipeExtras = [mediaUploadQueue];

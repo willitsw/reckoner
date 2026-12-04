@@ -26,14 +26,15 @@ Sign in with email/password against **Supabase** when `.env` has keys; otherwise
 ```bash
 npm test
 npm run typecheck
+npm run test:db
 npm run test:e2e:web
 ```
 
-`npm test` covers the account port (name, delete, local wipe) through the memory adapters. It also runs on commit (`npm install` installs the hook). Profile isolation and `delete_own_account` are pgTAP tests in `supabase/tests/database/`; run those with `supabase test db` once local Supabase is up.
+`npm test` covers the account port (name, delete, local wipe) through the memory adapters. It also runs on commit (`npm install` installs the hook). Profile isolation and `delete_own_account` are pgTAP tests in `supabase/tests/database/`; `npm run test:db` starts the local stack (Docker + Supabase CLI), applies migrations, and runs them.
 
 E2E: Playwright drives Expo web (`npm run test:e2e:web`). Maestro covers native (`npm run test:e2e:maestro` — needs the Maestro CLI + simulator). Details in [`e2e/README.md`](./e2e/README.md).
 
-On push to `main` / `master`, GitHub Actions runs typecheck, unit tests, and Playwright (see [`.github/workflows/tests.yml`](./.github/workflows/tests.yml)).
+On push and pull request to `main` / `master`, GitHub Actions runs typecheck, unit tests, Playwright, and pgTAP (see [`.github/workflows/tests.yml`](./.github/workflows/tests.yml)).
 
 If Metro crashes with `availableParallelism is not a function`, the process is on an old Node — run `node -v` in that same terminal and `nvm use` (or upgrade Node), then restart.
 ## Layout

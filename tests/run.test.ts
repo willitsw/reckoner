@@ -9,6 +9,7 @@ import {
   isSatisfied,
   occurrencePath,
   requiredProgress,
+  stepIdFromPath,
 } from '../src/domain/run';
 import type { Process, ProcessId, Step } from '../src/domain/types';
 import { registerRunRepositoryContract } from './contracts/run-contract';
@@ -218,5 +219,23 @@ describe('run progress and completion', () => {
     const bothBatteries = new Set([firstBattery, occurrencePath(['s3', 's2'])]);
     assert.deepEqual(requiredProgress(nodes, bothBatteries), { done: 2, total: 2 });
     assert.equal(isRunComplete(nodes, bothBatteries), true);
+  });
+});
+
+describe('stepIdFromPath', () => {
+  it('returns the only segment for a single-segment path', () => {
+    assert.equal(stepIdFromPath('/s1'), 's1');
+    assert.equal(stepIdFromPath('s1'), 's1');
+  });
+
+  it('returns the last segment for a nested path', () => {
+    assert.equal(stepIdFromPath('/s1/s2'), 's2');
+    assert.equal(stepIdFromPath('/parent/child/leaf'), 'leaf');
+  });
+
+  it('returns null for empty or garbage input with no segments', () => {
+    assert.equal(stepIdFromPath(''), null);
+    assert.equal(stepIdFromPath('/'), null);
+    assert.equal(stepIdFromPath('///'), null);
   });
 });

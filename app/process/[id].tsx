@@ -15,8 +15,8 @@ import { useColorScheme } from '@/components/useColorScheme';
 import { processTitle } from '@/src/domain/process-title';
 import type { MediaAsset, Process, ProcessId, Step, StepKind } from '@/src/domain/types';
 import { getContainer } from '@/src/di/container';
-import { createProcessWithEntitlement } from '@/src/modules/billing/create-process-with-entitlement';
 import { IncludePicker } from '@/src/modules/process/include-picker';
+import { createAndAttachInclude } from '@/src/modules/process/create-and-attach-include';
 import { AudioStrip } from '@/src/modules/process/audio-strip';
 import { MediaStrip } from '@/src/modules/process/media-strip';
 import { positionAfterMove } from '@/src/modules/process/order';
@@ -311,7 +311,11 @@ export default function ProcessDetailScreen() {
           </Pressable>
         </View>
 
-        {error ? <Text style={[styles.error, { color: colors.danger }]}>{error}</Text> : null}
+        {error ? (
+          <Text testID="process-error" style={[styles.error, { color: colors.danger }]}>
+            {error}
+          </Text>
+        ) : null}
 
         <View style={styles.deleteBlock}>
           {confirmingDelete ? (
@@ -366,18 +370,10 @@ export default function ProcessDetailScreen() {
           }}
           onCreate={async () => {
             const { processes, entitlements } = getContainer();
-            const created = await createProcessWithEntitlement(entitlements, processes, {
+            const created = await createAndAttachInclude(entitlements, processes, {
               ownerId: process.ownerId,
-              title: '',
+              stepId: pickingStepId,
             });
-            try {
-              await processes.updateStep(pickingStepId, {
-                childProcessId: created.id,
-              });
-            } catch (error) {
-              await processes.deleteProcess(created.id);
-              throw error;
-            }
             setPickingStepId(null);
             router.push(`/process/${created.id}`);
           }}
@@ -441,6 +437,8 @@ function StepCard({
           return (
             <Pressable
               key={option.kind}
+              testID={`step-kind-${step.id}-${option.kind}`}
+              accessibilityState={{ selected }}
               onPress={() => onChange({ kind: option.kind })}
               style={[
                 styles.kind,
@@ -470,6 +468,7 @@ function StepCard({
         style={[styles.bodyInput, { color: colors.text, borderBottomColor: colors.border }]}
       />
       <TextInput
+        testID={`step-notes-${step.id}`}
         value={notes}
         onChangeText={(next) => {
           notesRef.current = next;
@@ -481,6 +480,7 @@ function StepCard({
         style={[styles.field, { color: colors.text, borderColor: colors.border }]}
       />
       <TextInput
+        testID={`step-url-${step.id}`}
         value={url}
         onChangeText={(next) => {
           urlRef.current = next;
@@ -527,7 +527,9 @@ function StepCard({
 
       <View style={styles.stepActions}>
         {step.kind === 'action' ? (
-          <Pressable onPress={() => onChange({ optional: !step.optional })}>
+          <Pressable
+            testID={`step-optional-${step.id}`}
+            onPress={() => onChange({ optional: !step.optional })}>
             <Text style={{ color: colors.tint, fontWeight: '600' }}>
               {step.optional ? 'Optional' : 'Required'}
             </Text>
@@ -536,12 +538,18 @@ function StepCard({
           <View />
         )}
         <View style={styles.stepActions}>
-          <Pressable disabled={index === 0} onPress={() => onMove(index - 1)}>
+          <Pressable
+            testID={`step-up-${step.id}`}
+            disabled={index === 0}
+            onPress={() => onMove(index - 1)}>
             <Text style={{ color: index === 0 ? colors.border : colors.textSecondary, fontWeight: '600' }}>
               Up
             </Text>
           </Pressable>
-          <Pressable disabled={index === total - 1} onPress={() => onMove(index + 1)}>
+          <Pressable
+            testID={`step-down-${step.id}`}
+            disabled={index === total - 1}
+            onPress={() => onMove(index + 1)}>
             <Text
               style={{
                 color: index === total - 1 ? colors.border : colors.textSecondary,
@@ -550,7 +558,7 @@ function StepCard({
               Down
             </Text>
           </Pressable>
-          <Pressable onPress={onDelete}>
+          <Pressable testID={`step-remove-${step.id}`} onPress={onDelete}>
             <Text style={{ color: colors.danger, fontWeight: '600' }}>Remove</Text>
           </Pressable>
         </View>
