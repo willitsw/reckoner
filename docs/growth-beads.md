@@ -12,6 +12,10 @@ edge.
 **Goal:** Decide the first set of product and growth events before adding any
 analytics vendor.
 
+**Status:** Documented in
+[`analytics-taxonomy.md`](./analytics-taxonomy.md) (event names, properties,
+auth gates, privacy rules, and mapping to early marketing questions).
+
 **Scope:**
 
 - Define event names, required properties, and privacy rules.
