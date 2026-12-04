@@ -12,6 +12,7 @@ Rules that differ from the root `AGENTS.md`.
 
 - Default E2E runs with **no Supabase env** so the DI root wires memory auth + memory processes.
 - Do not mock feature modules. Swap only at the composition root / env boundary.
+- Playwright sets `EXPO_PUBLIC_E2E=1` so the DI root can install `window.__reckonerE2E` (online override + drain) for pending-upload specs.
 
 ## Selectors
 

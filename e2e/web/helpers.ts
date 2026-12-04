@@ -1,8 +1,52 @@
+import path from 'node:path';
+
 import { expect, type Page } from '@playwright/test';
 
 /** React Native Web maps `testID` → `data-testid`. */
 export function byTestId(page: Page, id: string) {
   return page.getByTestId(id);
+}
+
+/** Mirrors `ReckonerE2EOnlineSeam` from `src/di/e2e-online-seam.ts` (no src import in e2e/). */
+type E2EOnlineSeam = {
+  setOnline: (online: boolean | null) => void;
+  drainUploads: () => Promise<{ uploaded: number; failed: number; deferred: number }>;
+};
+
+type WindowWithE2E = Window & { __reckonerE2E?: E2EOnlineSeam };
+
+async function e2eSeam(page: Page): Promise<void> {
+  await page.waitForFunction(() => Boolean((window as WindowWithE2E).__reckonerE2E));
+}
+
+/** Toggle the composition-root online override (null clears the override). */
+export async function setE2EOnline(page: Page, online: boolean | null) {
+  await e2eSeam(page);
+  await page.evaluate((value) => {
+    const seam = (window as WindowWithE2E).__reckonerE2E;
+    if (!seam) throw new Error('E2E online seam missing (EXPO_PUBLIC_E2E=1?)');
+    seam.setOnline(value);
+  }, online);
+}
+
+/** Drain the in-memory upload queue through the composition-root seam. */
+export async function drainE2EUploads(page: Page) {
+  await e2eSeam(page);
+  return page.evaluate(async () => {
+    const seam = (window as WindowWithE2E).__reckonerE2E;
+    if (!seam) throw new Error('E2E online seam missing (EXPO_PUBLIC_E2E=1?)');
+    return seam.drainUploads();
+  });
+}
+
+const pendingUploadFixture = path.join(__dirname, 'fixtures', 'pending-upload.png');
+
+/** Click an Add image control and feed a local PNG through the file chooser. */
+export async function attachImageViaChooser(page: Page, attachTestId: string) {
+  const chooserPromise = page.waitForEvent('filechooser');
+  await byTestId(page, attachTestId).click();
+  const chooser = await chooserPromise;
+  await chooser.setFiles(pendingUploadFixture);
 }
 
 /**

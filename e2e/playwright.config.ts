@@ -31,6 +31,8 @@ export default defineConfig({
       EXPO_NO_TELEMETRY: '1',
       EXPO_PUBLIC_SUPABASE_URL: '',
       EXPO_PUBLIC_SUPABASE_ANON_KEY: '',
+      // Composition-root E2E online seam (window.__reckonerE2E) for pending uploads.
+      EXPO_PUBLIC_E2E: '1',
     },
   },
 });
