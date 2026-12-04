@@ -18,9 +18,24 @@ export type MemoryAuthOptions = {
   oauth?: MemoryOAuthBehavior;
 };
 
+/** True when a deep link carries type=recovery in the query or hash (Supabase-style). */
+function isRecoveryCallbackUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url, 'http://localhost');
+    if (parsed.searchParams.get('type') === 'recovery') return true;
+    const hash = parsed.hash.startsWith('#') ? parsed.hash.slice(1) : parsed.hash;
+    if (hash) return new URLSearchParams(hash).get('type') === 'recovery';
+  } catch {
+    // Fall through for non-URL strings used in tests.
+  }
+  return /(?:^|[?#&])type=recovery(?:&|$)/.test(url);
+}
+
 /**
  * In-memory auth for UI scaffolding before Supabase is wired.
- * Password reset and email confirmation are no-ops: there is no mail to send.
+ * Password-reset *email* send and confirm-email sign-up are no-ops / always
+ * signed-in — there is no mailer. Recovery *callback* URLs with type=recovery
+ * still adopt a session so the reset-password screen is reachable in E2E.
  */
 export function createMemoryAuthAdapter(options: MemoryAuthOptions = {}): AuthPort {
   let session: AuthSession | null = null;
@@ -79,7 +94,15 @@ export function createMemoryAuthAdapter(options: MemoryAuthOptions = {}): AuthPo
       if (!password) throw new Error('Enter a new password.');
       currentPassword = password;
     },
-    async consumeAuthCallback(): Promise<AuthCallbackResult> {
+    async consumeAuthCallback(url): Promise<AuthCallbackResult> {
+      if (isRecoveryCallbackUrl(url)) {
+        session = {
+          user: { id: 'local-recovery-user', email: 'recovery@example.com' },
+          accessToken: 'memory-recovery-token',
+        };
+        emit('password-recovery');
+        return { session, recovery: true, error: null };
+      }
       return { session, recovery: false, error: null };
     },
     consumePasswordRecovery() {
