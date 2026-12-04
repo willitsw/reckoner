@@ -187,4 +187,50 @@ describe('Supabase Storage media adapter', () => {
     assert.equal(rows.rows.get(mediaId)?.deletedAt, '2026-10-02T15:00:00.000Z');
     assert.deepEqual(await media.listForProcess(process.id), []);
   });
+
+  it('mints a uuid from Expo when Web Crypto is missing', async () => {
+    const mediaId = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+    const previousCrypto = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+    const previousExpo = Object.getOwnPropertyDescriptor(globalThis, 'expo');
+    Object.defineProperty(globalThis, 'crypto', {
+      value: undefined,
+      configurable: true,
+      writable: true,
+    });
+    Object.defineProperty(globalThis, 'expo', {
+      value: { uuidv4: () => mediaId },
+      configurable: true,
+      writable: true,
+    });
+
+    try {
+      const { processes } = createMemoryLibrary();
+      const storage = createFakeStorage();
+      const rows = createFakeMediaAssetsStore();
+      const media = createSupabaseMediaRepository({
+        storage,
+        rows,
+        processes,
+        readLocalFile: async () => ({
+          body: new TextEncoder().encode('img'),
+          contentType: 'image/jpeg',
+        }),
+      });
+      const process = await processes.createProcess({ ownerId: owner, title: 'Cover' });
+      const asset = await media.attachImage({
+        processId: process.id,
+        storagePath: 'file:///local/cover.jpg',
+      });
+
+      assert.equal(asset.id, mediaId);
+      assert.equal(asset.storagePath, `${owner}/${mediaId}`);
+    } finally {
+      if (previousCrypto) Object.defineProperty(globalThis, 'crypto', previousCrypto);
+      if (previousExpo) {
+        Object.defineProperty(globalThis, 'expo', previousExpo);
+      } else {
+        delete (globalThis as { expo?: unknown }).expo;
+      }
+    }
+  });
 });

@@ -8,6 +8,7 @@ Local-first SQLite via PowerSync. Feature modules stay on ports; this folder is 
 | `connector.ts` | `fetchCredentials` + `uploadData` (Supabase JWT / PostgREST) |
 | `process-repository.ts` | `ProcessRepository` over local PowerSync SQLite |
 | `run-repository.ts` | `RunRepository` over the same DB |
+| `new-id.ts` | Primary keys via Web Crypto, Expo `uuidv4`, or SQLite `uuid()` |
 | `apply-pulled-process.ts` | App-level LWW apply for a pulled `processes` row (`updated_at`) |
 | `database*.ts` | Platform DB openers (native op-sqlite, web WASQLite) |
 | `sync-streams.yaml` | Streams to deploy on the PowerSync instance |

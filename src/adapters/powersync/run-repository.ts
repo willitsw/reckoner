@@ -4,6 +4,8 @@ import { stepIdFromPath } from '@/src/domain/run';
 import type { ProcessId, Run, RunCheck, RunId, RunStatus, StepId } from '@/src/domain/types';
 import type { RunRepository } from '@/src/ports/run-repository';
 
+import { newId } from './new-id';
+
 type ProcessRow = {
   id: string;
   owner_id: string;
@@ -45,10 +47,6 @@ type RunCheckRow = {
 
 function nowIso() {
   return new Date().toISOString();
-}
-
-function newId(): string {
-  return globalThis.crypto.randomUUID();
 }
 
 function mapRun(row: RunRow): Run {
@@ -145,7 +143,7 @@ export function createPowerSyncRunRepository(
       if (process.deleted_at) throw new Error('A deleted process cannot be run.');
 
       const timestamp = nowIso();
-      const id = newId();
+      const id = await newId(db);
       await db.execute(
         `INSERT INTO runs (
           id, owner_id, created_by, updated_by, process_id, status,
@@ -196,7 +194,7 @@ export function createPowerSyncRunRepository(
       if (existing) return mapCheck(existing);
 
       const timestamp = nowIso();
-      const id = newId();
+      const id = await newId(db);
       await db.execute(
         `INSERT INTO run_checks (
           id, owner_id, created_by, updated_by, run_id, step_id,

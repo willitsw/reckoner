@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import { createId } from '@/src/adapters/id';
 import { rankBetween } from '@/src/domain/rank';
 import type { MediaAsset, MediaId, ProcessId, StepId } from '@/src/domain/types';
 import type {
@@ -60,7 +61,9 @@ function compareSiblings(a: MediaAsset, b: MediaAsset) {
 }
 
 function defaultId() {
-  return crypto.randomUUID();
+  const id = createId();
+  if (!id) throw new Error('Could not create an id.');
+  return id;
 }
 
 function nowIso() {

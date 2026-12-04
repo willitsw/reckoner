@@ -10,6 +10,8 @@ import type {
   ProcessRepository,
 } from '@/src/ports/process-repository';
 
+import { newId } from './new-id';
+
 type ProcessRow = {
   id: string;
   owner_id: string;
@@ -44,10 +46,6 @@ type StepRow = {
 
 function nowIso() {
   return new Date().toISOString();
-}
-
-function newId(): string {
-  return globalThis.crypto.randomUUID();
 }
 
 function compareRank(a: string, b: string) {
@@ -244,7 +242,7 @@ export function createPowerSyncProcessRepository(
     async createProcess(input: CreateProcessInput) {
       const db = await resolveDb();
       const timestamp = nowIso();
-      const id = newId();
+      const id = await newId(db);
       await db.execute(
         `INSERT INTO processes (
           id, owner_id, created_by, updated_by, title, notes,
@@ -386,7 +384,7 @@ export function createPowerSyncProcessRepository(
       const last = siblings.map((s) => s.position).sort(compareRank).at(-1) ?? null;
       const position = input.position ?? rankBetween(last, null);
       const timestamp = nowIso();
-      const id = newId();
+      const id = await newId(db);
       await db.execute(
         `INSERT INTO steps (
           id, process_id, owner_id, created_by, updated_by, position, kind, optional,
