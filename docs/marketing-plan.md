@@ -175,6 +175,10 @@ Invite early users manually at first. Learn:
 - Where did they get stuck?
 - Would they be disappointed if Reckoner disappeared?
 
+Use the script in [`early-user-interview.md`](./early-user-interview.md) so notes
+stay privacy-safe, tagged by hobby wedge, and produce a concrete action each
+time.
+
 The most important signal is not installs. It is whether someone creates a
 process and comes back to run it again.
 
