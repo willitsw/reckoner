@@ -295,6 +295,12 @@ export default function EarlyAccessScreen() {
             </>
           )}
 
+          <Text style={styles.privacyNote} testID="early-access-privacy">
+            We store your email and answers to contact you about the beta. Structured hobby and
+            source tags may be used in product metrics. Your free-text checklist answer is for
+            research outreach only — it is not sent as analytics event content.
+          </Text>
+
           <Pressable
             accessibilityRole="link"
             onPress={() => router.push('/sign-in')}
@@ -529,6 +535,12 @@ const styles = StyleSheet.create({
   successBody: {
     fontSize: 15,
     lineHeight: 22,
+    color: SLATE,
+  },
+  privacyNote: {
+    marginTop: 16,
+    fontSize: 13,
+    lineHeight: 20,
     color: SLATE,
   },
   signInLink: {

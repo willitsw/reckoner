@@ -45,6 +45,14 @@ Landing reads `source`, `utm_source`, `utm_medium`, `utm_campaign`, and
 `utm_content` from the URL and stores them on each submission. Missing
 attribution is stored as `source: "unknown"` — never as an error.
 
+## Privacy copy (METRICS-006)
+
+The form shows a short note (`early-access-privacy`): waitlist fields are for
+beta contact; structured hobby / source tags may appear in product metrics; the
+free-text checklist answer is research-only and must not appear in analytics
+event payloads. Full policy:
+[`docs/analytics-privacy.md`](../../../docs/analytics-privacy.md).
+
 ## Out-of-band alternative
 
 Any HTTPS endpoint that accepts the same JSON body can be used by setting

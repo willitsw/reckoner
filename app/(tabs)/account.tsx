@@ -283,6 +283,17 @@ export default function AccountScreen() {
       </View>
 
       <View
+        testID="account-privacy-card"
+        style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <Text style={[styles.cardTitle, { color: colors.text }]}>Privacy & product analytics</Text>
+        <Text testID="account-privacy-copy" style={{ color: colors.textSecondary, lineHeight: 20 }}>
+          Reckoner records a small set of product events (for example: signed in, process created,
+          run completed) so we can see whether activation works. We do not send your process titles,
+          notes, step text, or URLs to analytics. There is no advertising tracker in the app today.
+        </Text>
+      </View>
+
+      <View
         testID="account-lock-card"
         style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
         <Text style={[styles.cardTitle, { color: colors.text }]}>
