@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { createMemoryLibrary } from '../src/adapters/memory/process-repository';
-import { expandRun, isSatisfied, occurrencePath } from '../src/domain/run';
+import { expandRun, isSatisfied, occurrencePath, stepIdFromPath } from '../src/domain/run';
 import type { Process, Step } from '../src/domain/types';
 import { registerRunRepositoryContract } from './contracts/run-contract';
 
@@ -95,5 +95,23 @@ describe('run expansion', () => {
     assert.equal(nodes[0]?.include?.unavailable, true);
     assert.equal(isSatisfied(nodes[0]!, new Set()), false);
     assert.equal(isSatisfied(nodes[0]!, new Set([nodes[0]!.path])), true);
+  });
+});
+
+describe('stepIdFromPath', () => {
+  it('returns the only segment for a single-segment path', () => {
+    assert.equal(stepIdFromPath('/s1'), 's1');
+    assert.equal(stepIdFromPath('s1'), 's1');
+  });
+
+  it('returns the last segment for a nested path', () => {
+    assert.equal(stepIdFromPath('/s1/s2'), 's2');
+    assert.equal(stepIdFromPath('/parent/child/leaf'), 'leaf');
+  });
+
+  it('returns null for empty or garbage input with no segments', () => {
+    assert.equal(stepIdFromPath(''), null);
+    assert.equal(stepIdFromPath('/'), null);
+    assert.equal(stepIdFromPath('///'), null);
   });
 });
