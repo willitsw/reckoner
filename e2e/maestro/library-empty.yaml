@@ -1,0 +1,29 @@
+# Library empty state: hobby copy, archived-empty copy, no auto-seed.
+# Mirrors e2e/web/library-empty.spec.ts. DEV builds may show
+# "Load sample processes" — assert around it, not against it.
+appId: ${MAESTRO_APP_ID}
+---
+- runFlow: flows/sign-in.yaml
+- assertVisible:
+    id: "library-empty"
+- assertVisible:
+    id: "library-empty-title"
+- assertVisible: "No processes yet"
+- assertVisible:
+    id: "library-empty-body"
+- assertVisible: "pack-out"
+- assertVisible: "tune-up"
+# Product decision: no auto-seed for new users.
+- assertNotVisible: "Pack camera bag"
+- assertNotVisible: "Bike tune-up"
+
+- tapOn:
+    id: "library-archive-toggle"
+- assertVisible:
+    id: "library-empty"
+- assertVisible:
+    id: "library-empty-title"
+- assertVisible: "Nothing archived"
+- assertVisible:
+    id: "library-empty-body"
+- assertVisible: "out of the library"
