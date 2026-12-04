@@ -16,6 +16,30 @@ test.describe('auth gate', () => {
     await expect(byTestId(page, 'sign-in-google')).toBeVisible();
     await expect(byTestId(page, 'sign-in-apple')).toHaveCount(0);
   });
+
+  test('Continue with Google signs in and lands on the library', async ({ page }) => {
+    await page.goto('/');
+    await expect(byTestId(page, 'sign-in-screen')).toBeVisible();
+    await byTestId(page, 'sign-in-google').click();
+    // Memory AuthPort defaults to OAuth success and emits signed-in.
+    await expect(byTestId(page, 'library-screen')).toBeVisible();
+  });
+
+  test('OAuth block is only shown in sign-in mode', async ({ page }) => {
+    await page.goto('/');
+    await expect(byTestId(page, 'sign-in-google')).toBeVisible();
+
+    await byTestId(page, 'sign-in-switch-mode').click();
+    await expect(byTestId(page, 'sign-in-submit')).toContainText('Create account');
+    await expect(byTestId(page, 'sign-in-google')).toHaveCount(0);
+
+    await byTestId(page, 'sign-in-switch-mode').click();
+    await expect(byTestId(page, 'sign-in-google')).toBeVisible();
+
+    await byTestId(page, 'sign-in-forgot').click();
+    await expect(byTestId(page, 'sign-in-submit')).toContainText('Send reset link');
+    await expect(byTestId(page, 'sign-in-google')).toHaveCount(0);
+  });
 });
 
 test.describe('smoke', () => {
