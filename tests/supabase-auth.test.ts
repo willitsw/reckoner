@@ -162,14 +162,14 @@ function createFakeClient(): FakeAuthClient {
   return fake;
 }
 
-function createTestDeps(overrides: {
-  platform?: AuthPlatform;
-  linking?: AuthLinking;
-  webBrowser?: Partial<AuthWebBrowser> & {
-    openAuthSessionAsync?: AuthWebBrowser['openAuthSessionAsync'];
-  };
-  browserResult?: BrowserResult;
-} = {}): SupabaseAuthAdapterOptions & { browserCalls: Array<{ url: string; redirectTo: string }> } {
+function createTestDeps(
+  overrides: Partial<SupabaseAuthAdapterOptions> & {
+    webBrowser?: Partial<AuthWebBrowser> & {
+      openAuthSessionAsync?: AuthWebBrowser['openAuthSessionAsync'];
+    };
+    browserResult?: BrowserResult;
+  } = {},
+): SupabaseAuthAdapterOptions & { browserCalls: Array<{ url: string; redirectTo: string }> } {
   const browserCalls: Array<{ url: string; redirectTo: string }> = [];
   const browserResult = overrides.browserResult ?? {
     type: 'success',
