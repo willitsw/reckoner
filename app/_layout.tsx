@@ -62,12 +62,13 @@ function RootLayoutNav() {
     const onSignIn = segments[0] === 'sign-in';
     const onReset = segments[0] === 'reset-password';
     const onEarlyAccess = segments[0] === 'early-access';
+    const onPublicTemplate = segments[0] === 't';
 
     if (pendingPasswordReset && !onReset) {
       router.replace('/reset-password');
       return;
     }
-    if (!session && !onSignIn && !onReset && !onEarlyAccess) {
+    if (!session && !onSignIn && !onReset && !onEarlyAccess && !onPublicTemplate) {
       router.replace('/sign-in');
     } else if (session && !pendingPasswordReset && (onSignIn || onReset)) {
       router.replace('/(tabs)');
@@ -86,6 +87,7 @@ function RootLayoutNav() {
           <Stack.Screen name="sign-in" options={{ headerShown: false }} />
           <Stack.Screen name="reset-password" options={{ headerShown: false }} />
           <Stack.Screen name="early-access" options={{ headerShown: false }} />
+          <Stack.Screen name="t/[category]/[slug]" options={{ headerShown: false }} />
           <Stack.Screen
             name="process/[id]"
             options={{ title: 'Process', headerBackTitle: 'Library' }}

@@ -34,6 +34,27 @@ export type MemorySharedTemplateAdapterOptions = {
   processes: ProcessRepository;
 };
 
+/** Direct published snapshot insert for tests / E2E (no live process publish). */
+export type SeedPublishedSharedTemplateInput = {
+  id?: SharedTemplateId;
+  category: TemplateCategory;
+  slug: string;
+  attributionName: string;
+  title: string;
+  notes?: string;
+  hasNestedInclude?: boolean;
+  rootKey?: string;
+  processes?: PublicTemplateProcess[];
+  publishedAt?: string;
+  updatedAt?: string;
+  publisherUserId?: UserId;
+  sourceProcessId?: ProcessId;
+};
+
+export type MemorySharedTemplateAdapter = SharedTemplatePort & {
+  seedPublished(input: SeedPublishedSharedTemplateInput): PublicSharedTemplate;
+};
+
 function nowIso() {
   return new Date().toISOString();
 }
@@ -77,7 +98,7 @@ function toPublic(record: StoredSharedTemplate): PublicSharedTemplate {
  */
 export function createMemorySharedTemplateAdapter(
   options: MemorySharedTemplateAdapterOptions,
-): SharedTemplatePort {
+): MemorySharedTemplateAdapter {
   const { processes } = options;
   const templates = new Map<SharedTemplateId, StoredSharedTemplate>();
 
@@ -186,6 +207,39 @@ export function createMemorySharedTemplateAdapter(
   }
 
   return {
+    seedPublished(input: SeedPublishedSharedTemplateInput): PublicSharedTemplate {
+      const slug = input.slug.trim();
+      if (!slug) throw new Error('A slug is required to seed a shared template.');
+      const rootKey = input.rootKey ?? 'root';
+      const timestamp = nowIso();
+      const processesPayload: PublicTemplateProcess[] =
+        input.processes ??
+        [
+          {
+            key: rootKey,
+            title: input.title,
+            notes: input.notes ?? '',
+            steps: [],
+          },
+        ];
+      const record: StoredSharedTemplate = {
+        id: input.id ?? id('tmpl'),
+        category: input.category,
+        slug,
+        attributionName: input.attributionName,
+        publisherUserId: input.publisherUserId ?? 'publisher_seed',
+        sourceProcessId: input.sourceProcessId ?? id('proc'),
+        status: 'published',
+        publishedAt: input.publishedAt ?? timestamp,
+        updatedAt: input.updatedAt ?? timestamp,
+        rootKey,
+        processes: processesPayload,
+        hasNestedInclude: input.hasNestedInclude ?? false,
+      };
+      templates.set(record.id, record);
+      return toPublic(record);
+    },
+
     async getBySlug(category, slug) {
       const found = findBySlug(category, slug);
       if (!found || found.status !== 'published') return null;
