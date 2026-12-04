@@ -236,6 +236,10 @@ port. Opt-in only (not auto-seeded for new accounts). No marketplace yet
 
 **Goal:** Promote without spamming communities.
 
+**Deliverable:** [`community-posting-checklist.md`](./community-posting-checklist.md)
+(uses drafts in [`community-posts/`](./community-posts/) and
+[`demo-asset.md`](./demo-asset.md)).
+
 **Scope:**
 
 - List target communities by hobby wedge.

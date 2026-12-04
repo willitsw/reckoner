@@ -2,7 +2,9 @@
 
 Draft posts that lead with a useful hobby checklist, then a short Reckoner
 mention and early-access path. Use these as copy for Reddit, Discord, clubs, or
-newsletters — adapt tone to each community’s self-promotion rules
+newsletters — adapt tone to each community’s self-promotion rules. Full venue
+list, pre-post rules check, tracking log, and response→learning loop:
+[`community-posting-checklist.md`](../community-posting-checklist.md)
 ([GROWTH-005](../growth-beads.md#growth-005-plan-the-community-posting-checklist)).
 
 | Draft | Niche |
