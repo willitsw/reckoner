@@ -145,6 +145,25 @@ describe('DI container wiring', () => {
     assert.equal(await container.runs.getInProgressRun(process.id), null);
   });
 
+  it('wires early-access signup through memory when no submit URL is set', async () => {
+    delete process.env.EXPO_PUBLIC_EARLY_ACCESS_SUBMIT_URL;
+    const container = getContainer();
+    const record = await container.earlyAccess.submit({
+      email: 'beta@example.com',
+      primaryHobby: 'photography',
+      recurringChecklist: 'Camera bag pack-out',
+      attribution: {
+        source: 'unknown',
+        utmSource: null,
+        utmMedium: null,
+        utmCampaign: null,
+        utmContent: null,
+      },
+    });
+    assert.equal(record.email, 'beta@example.com');
+    assert.equal((await container.earlyAccess.list()).length, 1);
+  });
+
   it('uses memory process/run adapters when only PowerSync URL is set', async () => {
     setPowerSyncUrl();
     const container = getContainer();

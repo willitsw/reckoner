@@ -12,6 +12,7 @@
     "powersync:web-assets": "sh scripts/copy-powersync-web-assets.sh",
     "prepare": "sh scripts/install-git-hooks.sh && sh scripts/copy-powersync-web-assets.sh",
     "seed:dev": "tsx scripts/seed-dev-user.ts",
+    "early-access-api": "tsx scripts/early-access-api.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tests && tsc --noEmit -p scripts",
     "test": "tsx --test --experimental-test-module-mocks \"tests/**/*.test.ts\"",
     "test:db": "supabase start && supabase test db",

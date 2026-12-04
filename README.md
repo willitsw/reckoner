@@ -8,6 +8,7 @@ Marketing and growth planning:
 
 - [`docs/marketing-plan.md`](./docs/marketing-plan.md)
 - [`docs/growth-beads.md`](./docs/growth-beads.md)
+- Early-access landing: `/early-access` (waitlist capture) — [`src/modules/early-access/README.md`](./src/modules/early-access/README.md)
 
 ## Quick start
 
