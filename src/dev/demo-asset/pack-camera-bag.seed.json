@@ -1,0 +1,130 @@
+{
+  "id": "growth-003-pack-camera-bag",
+  "version": 1,
+  "externalRef": "GROWTH-003",
+  "title": "Pack camera bag (nested demo)",
+  "pitch": "Reusable hobby checklists with nestable live processes.",
+  "disclaimer": "Fictional demo content for marketing and landing pages. No real user data.",
+  "persona": {
+    "displayName": "Demo Photographer",
+    "email": "demo@reckoner.example"
+  },
+  "processes": [
+    {
+      "key": "camera-body",
+      "title": "Camera body check",
+      "notes": "Quick readiness check before the body goes in the bag.",
+      "pin": false,
+      "steps": [
+        { "key": "body-heading", "body": "Before mounting", "kind": "heading" },
+        { "key": "battery", "body": "Insert charged battery" },
+        { "key": "card", "body": "Confirm card has space", "notes": "Format only if you already offloaded." },
+        { "key": "wipe", "body": "Wipe sensor / rear element", "optional": true },
+        { "key": "lens", "body": "Attach preferred lens" }
+      ]
+    },
+    {
+      "key": "pack-camera",
+      "title": "Pack camera bag",
+      "notes": "Weekend kit. Nested body check stays live wherever this pack-out is reused.",
+      "pin": true,
+      "steps": [
+        { "key": "power-heading", "body": "Power and media", "kind": "heading" },
+        { "key": "spare-batteries", "body": "Charge spare batteries" },
+        { "key": "spare-cards", "body": "Pack spare cards in labeled pouch" },
+        { "key": "body-heading", "body": "Body", "kind": "heading" },
+        { "key": "include-body", "body": "Camera body", "include": "camera-body" },
+        { "key": "lenses", "body": "Pack 35mm and 85mm" },
+        { "key": "cloth", "body": "Toss microfiber cloth", "optional": true },
+        {
+          "key": "weather",
+          "body": "Weather cover",
+          "optional": true,
+          "url": "https://www.example.com/rain-cover"
+        }
+      ]
+    }
+  ],
+  "storyboard": [
+    {
+      "beat": 1,
+      "durationSec": 4,
+      "screen": "library",
+      "action": "create_process",
+      "focus": "camera-body",
+      "onScreen": "Create process titled Camera body check.",
+      "narration": "First, save the sub-routine you reuse: Camera body check."
+    },
+    {
+      "beat": 2,
+      "durationSec": 6,
+      "screen": "process-editor",
+      "action": "add_steps",
+      "focus": "camera-body",
+      "onScreen": "Add battery, card space, optional wipe, attach lens.",
+      "narration": "A few concrete gear steps — nothing fancy."
+    },
+    {
+      "beat": 3,
+      "durationSec": 4,
+      "screen": "library",
+      "action": "create_process",
+      "focus": "pack-camera",
+      "onScreen": "Create Pack camera bag.",
+      "narration": "Now the weekend pack-out."
+    },
+    {
+      "beat": 4,
+      "durationSec": 7,
+      "screen": "process-editor",
+      "action": "include_process",
+      "focus": "pack-camera",
+      "onScreen": "Add Power and media steps, then include Camera body check under Body.",
+      "narration": "Here is the differentiator: nest Camera body check inside the pack-out so it stays live."
+    },
+    {
+      "beat": 5,
+      "durationSec": 4,
+      "screen": "process-detail",
+      "action": "open_run",
+      "focus": "pack-camera",
+      "onScreen": "Tap Run on Pack camera bag. Nested body steps expand inline.",
+      "narration": "When you run it, the nested checklist expands in place."
+    },
+    {
+      "beat": 6,
+      "durationSec": 10,
+      "screen": "run",
+      "action": "check_steps",
+      "focus": "pack-camera",
+      "onScreen": "Check spare batteries, cards, nested body steps, then lenses.",
+      "narration": "Check the pack-out and the nested body steps — one run, reusable parts."
+    },
+    {
+      "beat": 7,
+      "durationSec": 3,
+      "screen": "run",
+      "action": "complete",
+      "focus": "pack-camera",
+      "onScreen": "Progress reaches complete; all required steps satisfied.",
+      "narration": "Done. Same nest next weekend — no rebuild."
+    }
+  ],
+  "runScript": {
+    "processKey": "pack-camera",
+    "checkStepKeysInOrder": [
+      "spare-batteries",
+      "spare-cards",
+      "battery",
+      "card",
+      "lens",
+      "lenses"
+    ],
+    "skipOptionalKeys": ["wipe", "cloth", "weather"]
+  },
+  "marketingCopy": {
+    "shortCaption": "Pack camera bag includes Camera body check — nest the routines you reuse.",
+    "communityPostHook": "I got tired of rebuilding the same pack-out every weekend shoot, so I nested my Camera body check inside Pack camera bag.",
+    "landingCallout": "Nest processes inside processes. Pack camera bag includes Camera body check, so shared sub-routines stay up to date everywhere they are used."
+  }
+}

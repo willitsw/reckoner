@@ -185,6 +185,12 @@ analytics.
 - Use one concrete example, such as "Pack camera bag" including "Camera body
   check."
 
+**Delivered (in-repo):**
+
+- Seed + storyboard: [`src/dev/demo-asset/pack-camera-bag.seed.json`](../src/dev/demo-asset/pack-camera-bag.seed.json)
+- Seeder / run replay: [`src/dev/seed-demo-asset.ts`](../src/dev/seed-demo-asset.ts)
+- Capture & reuse notes: [`demo-asset.md`](./demo-asset.md)
+
 **Acceptance criteria:**
 
 - The asset can be used on the landing page and in community launch posts.
