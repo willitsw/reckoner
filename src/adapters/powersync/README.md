@@ -12,6 +12,10 @@ Local-first SQLite via PowerSync. Feature modules stay on ports; this folder is 
 | `database*.ts` | Platform DB openers (native op-sqlite, web WASQLite) |
 | `sync-streams.yaml` | Streams to deploy on the PowerSync instance |
 
+## Web workers
+
+Metro cannot bundle PowerSync’s default workers. `npm run web` runs `powersync-web copy-assets` into `public/@powersync` (gitignored), and `database.platform.web.ts` points the DB/sync workers at `/@powersync/worker.js`.
+
 ## Conflict policy (LWW)
 
 v1 is **last-write-wins** by client-set `updated_at` (ISO text). Domain helpers: `src/domain/lww.ts` (`decideLww`, `winsByUpdatedAt`). Equal timestamps keep local.

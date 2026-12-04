@@ -62,3 +62,6 @@ supabase/.temp/
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
+
+# PowerSync web worker assets (generated: npm run powersync:copy-assets)
+/public/@powersync
