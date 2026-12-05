@@ -18,7 +18,11 @@
       "steps": [
         { "key": "body-heading", "body": "Before mounting", "kind": "heading" },
         { "key": "battery", "body": "Insert charged battery" },
-        { "key": "card", "body": "Confirm card has space", "notes": "Format only if you already offloaded." },
+        {
+          "key": "card",
+          "body": "Confirm card has space",
+          "notes": "Format only if you already offloaded."
+        },
         { "key": "wipe", "body": "Wipe sensor / rear element", "optional": true },
         { "key": "lens", "body": "Attach preferred lens" }
       ]
@@ -112,14 +116,7 @@
   ],
   "runScript": {
     "processKey": "pack-camera",
-    "checkStepKeysInOrder": [
-      "spare-batteries",
-      "spare-cards",
-      "battery",
-      "card",
-      "lens",
-      "lenses"
-    ],
+    "checkStepKeysInOrder": ["spare-batteries", "spare-cards", "battery", "card", "lens", "lenses"],
     "skipOptionalKeys": ["wipe", "cloth", "weather"]
   },
   "marketingCopy": {

@@ -1,14 +1,8 @@
-import {
-  expandRun,
-  isRunComplete,
-  occurrencePath,
-  type RunNode,
-} from '@/src/domain/run';
+import packCameraBagSeed from '@/src/dev/demo-asset/pack-camera-bag.seed.json';
+import { expandRun, isRunComplete, occurrencePath, type RunNode } from '@/src/domain/run';
 import type { Process, ProcessId, Step, UserId } from '@/src/domain/types';
 import type { ProcessRepository } from '@/src/ports/process-repository';
 import type { RunRepository } from '@/src/ports/run-repository';
-
-import packCameraBagSeed from '@/src/dev/demo-asset/pack-camera-bag.seed.json';
 
 export type DemoAssetStepSpec = {
   key: string;
@@ -142,7 +136,7 @@ export async function seedDemoAsset(
     if (!processId) continue;
 
     for (const step of spec.steps) {
-      const childProcessId = step.include ? processIdsByKey[step.include] ?? null : null;
+      const childProcessId = step.include ? (processIdsByKey[step.include] ?? null) : null;
       if (childProcessId) nestedIncludeCount += 1;
       const created = await processes.createStep({
         processId,
@@ -190,9 +184,7 @@ export async function replayDemoAsset(
   seed: DemoAssetSeed = loadDemoAssetSeed(),
 ): Promise<ReplayDemoAssetResult> {
   const seeded = await seedDemoAsset(processes, ownerId, seed);
-  const keysByStepId = new Map(
-    Object.entries(seeded.stepIdsByKey).map(([key, id]) => [id, key]),
-  );
+  const keysByStepId = new Map(Object.entries(seeded.stepIdsByKey).map(([key, id]) => [id, key]));
 
   const processMap = new Map<ProcessId, Process>();
   const stepsByProcess = new Map<ProcessId, Step[]>();

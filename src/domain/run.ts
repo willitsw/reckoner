@@ -53,7 +53,13 @@ function expandProcess(
       step,
       path: occurrencePath(pathIds),
       include: step.childProcessId
-        ? expandInclude(step.childProcessId, pathIds, [...ancestors, processId], processes, stepsByProcess)
+        ? expandInclude(
+            step.childProcessId,
+            pathIds,
+            [...ancestors, processId],
+            processes,
+            stepsByProcess,
+          )
         : null,
     };
   });
@@ -106,7 +112,10 @@ export function isRunComplete(nodes: readonly RunNode[], checked: ReadonlySet<st
   return nodes.every((node) => isSatisfied(node, checked));
 }
 
-export function requiredProgress(nodes: readonly RunNode[], checked: ReadonlySet<string>): {
+export function requiredProgress(
+  nodes: readonly RunNode[],
+  checked: ReadonlySet<string>,
+): {
   done: number;
   total: number;
 } {

@@ -10,8 +10,8 @@ import {
 } from 'react-native';
 
 import { Text } from '@/components/Themed';
-import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
+import Colors from '@/constants/Colors';
 import { DEMO_EMAIL, DEMO_PASSWORD } from '@/src/dev/demo-credentials';
 import { oauthProvidersForPlatform } from '@/src/modules/auth/oauth-providers';
 import { useSession } from '@/src/modules/auth/session-context';
@@ -48,7 +48,7 @@ export default function SignInScreen() {
 
   const oauthProviders = mode === 'sign-in' ? oauthProvidersForPlatform(Platform.OS) : [];
 
-  function useDemoAccount() {
+  function fillDemoAccount() {
     setMode('sign-in');
     setError(null);
     setNotice(null);
@@ -116,7 +116,8 @@ export default function SignInScreen() {
   return (
     <KeyboardAvoidingView
       style={[styles.screen, { backgroundColor: colors.background }]}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
       <View testID="sign-in-screen" style={styles.inner}>
         <Text style={[styles.brand, { color: colors.text }]}>{title}</Text>
         <Text style={[styles.lede, { color: colors.textSecondary }]}>{lede}</Text>
@@ -136,7 +137,8 @@ export default function SignInScreen() {
                     borderColor: colors.border,
                     opacity: pressed || busy ? 0.7 : 1,
                   },
-                ]}>
+                ]}
+              >
                 <View style={styles.secondaryContent}>
                   <FontAwesome
                     name={PROVIDER_ICONS[provider]}
@@ -181,9 +183,7 @@ export default function SignInScreen() {
             placeholder="Password"
             placeholderTextColor={colors.textSecondary}
             secureTextEntry
-            textContentType={
-              __DEV__ ? 'none' : mode === 'sign-up' ? 'newPassword' : 'password'
-            }
+            textContentType={__DEV__ ? 'none' : mode === 'sign-up' ? 'newPassword' : 'password'}
             autoComplete={__DEV__ ? 'off' : mode === 'sign-up' ? 'new-password' : 'password'}
             importantForAutofill={__DEV__ ? 'no' : 'yes'}
             style={[
@@ -211,7 +211,8 @@ export default function SignInScreen() {
           style={({ pressed }) => [
             styles.primary,
             { backgroundColor: colors.tint, opacity: pressed || !canSubmit ? 0.7 : 1 },
-          ]}>
+          ]}
+        >
           <Text style={styles.primaryLabel}>{busy ? 'Working…' : submitLabel}</Text>
         </Pressable>
 
@@ -219,15 +220,19 @@ export default function SignInScreen() {
           <Pressable
             testID="sign-in-forgot"
             onPress={() => switchMode('forgot')}
-            style={styles.switchMode}>
+            style={styles.switchMode}
+          >
             <Text style={{ color: colors.tint, fontWeight: '600' }}>Forgot password?</Text>
           </Pressable>
         ) : null}
 
         <Pressable
           testID="sign-in-switch-mode"
-          onPress={() => switchMode(mode === 'sign-up' ? 'sign-in' : mode === 'forgot' ? 'sign-in' : 'sign-up')}
-          style={styles.switchMode}>
+          onPress={() =>
+            switchMode(mode === 'sign-up' ? 'sign-in' : mode === 'forgot' ? 'sign-in' : 'sign-up')
+          }
+          style={styles.switchMode}
+        >
           <Text style={{ color: colors.tint, fontWeight: '600' }}>
             {mode === 'sign-up'
               ? 'Have an account? Sign in'
@@ -238,7 +243,7 @@ export default function SignInScreen() {
         </Pressable>
 
         {__DEV__ ? (
-          <Pressable onPress={useDemoAccount} style={styles.switchMode}>
+          <Pressable onPress={fillDemoAccount} style={styles.switchMode}>
             <Text style={{ color: colors.textSecondary, fontWeight: '600' }}>Use demo account</Text>
           </Pressable>
         ) : null}

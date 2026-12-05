@@ -1,8 +1,4 @@
-import type {
-  AnalyticsEventName,
-  AnalyticsPort,
-  AnalyticsProperties,
-} from '@/src/ports/analytics';
+import type { AnalyticsEventName, AnalyticsPort, AnalyticsProperties } from '@/src/ports/analytics';
 
 /**
  * Typed track helper so call sites use taxonomy event names from

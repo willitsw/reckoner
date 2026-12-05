@@ -34,7 +34,9 @@ export async function applyPulledProcess(
     [remote.id],
   );
 
-  if (decideLww({ localUpdatedAt: local?.updated_at, remoteUpdatedAt: remote.updated_at }) === 'keep') {
+  if (
+    decideLww({ localUpdatedAt: local?.updated_at, remoteUpdatedAt: remote.updated_at }) === 'keep'
+  ) {
     return 'kept_local';
   }
 

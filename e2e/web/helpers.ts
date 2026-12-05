@@ -82,11 +82,7 @@ export async function typeInto(page: Page, testId: string, value: string) {
   await page.waitForTimeout(150);
 }
 
-export async function signIn(
-  page: Page,
-  email = 'e2e@example.com',
-  password = 'secret-password',
-) {
+export async function signIn(page: Page, email = 'e2e@example.com', password = 'secret-password') {
   await page.goto('/');
   await expect(byTestId(page, 'sign-in-screen')).toBeVisible();
   await typeInto(page, 'sign-in-email', email);
@@ -123,10 +119,7 @@ export async function includeProcessByTitle(page: Page, title: string) {
   await byTestId(page, 'process-dismiss-keyboard').click();
   await byTestId(page, 'step-include').click();
   await expect(byTestId(page, 'include-picker')).toBeVisible();
-  await page
-    .locator('[data-testid^="include-picker-row-"]')
-    .filter({ hasText: title })
-    .click();
+  await page.locator('[data-testid^="include-picker-row-"]').filter({ hasText: title }).click();
   await expect(byTestId(page, 'step-include-open')).toBeVisible();
   await expect(page.getByText(`Includes ${title}`)).toBeVisible();
 }

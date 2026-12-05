@@ -119,7 +119,10 @@ describe('account', () => {
     });
     const deleting: AccountPort = withLocalWipe(account, processes, [queue]);
     const session = await signIn(auth);
-    const created = await processes.createProcess({ ownerId: session.user.id, title: 'Queue wipe' });
+    const created = await processes.createProcess({
+      ownerId: session.user.id,
+      title: 'Queue wipe',
+    });
     await queue.enqueue({ processId: created.id, storagePath: 'file:///local/x.jpg' });
     assert.equal((await queue.listPending()).length, 1);
 
@@ -160,7 +163,10 @@ describe('password change', () => {
   it('requires a signed-in account and a non-empty new password', async () => {
     const auth = createMemoryAuthAdapter();
 
-    await assert.rejects(() => auth.updatePassword('next-secret'), /Sign in to update this password/);
+    await assert.rejects(
+      () => auth.updatePassword('next-secret'),
+      /Sign in to update this password/,
+    );
     await signIn(auth);
     await assert.rejects(() => auth.updatePassword(''), /Enter a new password/);
     await auth.updatePassword('next-secret');

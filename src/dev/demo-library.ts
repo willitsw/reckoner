@@ -1,12 +1,11 @@
-import type { ProcessRepository } from '@/src/ports/process-repository';
-import type { UserId } from '@/src/domain/types';
-
 import { LAUNCH_TEMPLATES } from '@/src/dev/launch-templates';
 import {
-  seedProcessSpecs,
   type ProcessSpec,
   type SeedProcessLibraryOptions,
+  seedProcessSpecs,
 } from '@/src/dev/process-seed';
+import type { UserId } from '@/src/domain/types';
+import type { ProcessRepository } from '@/src/ports/process-repository';
 
 /**
  * Extra hobby samples beyond the launch niches. Useful in `__DEV__` to exercise

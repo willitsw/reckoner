@@ -33,7 +33,7 @@ Start with `docs/feature-map.md` (feature -> routes, code, port, tests) and `src
 | URL → Process import (design only) | `docs/import-from-url.md` |
 | Monetization / pricing | `docs/monetization.md` |
 | Growth / marketing | `docs/marketing-plan.md`; skip all other `docs/` unless the task is growth |
-| Verify / run checks | `docs/verification.md` |
+| Verify / run checks | `docs/verification.md` (`npm run static` = typecheck + lint + docs:check) |
 
 Product decisions: `.plans/` is a maintainers' local, uncommitted directory, absent in clones and cloud agents. Use beads instead (`bd show reckoner-jt4`) or ask.
 

@@ -2,11 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { createMemoryProcessRepository } from '../src/adapters/memory/process-repository';
-import {
-  LAUNCH_TEMPLATE_KEYS,
-  seedLaunchTemplates,
-} from '../src/dev/launch-templates';
 import { seedDemoLibrary } from '../src/dev/demo-library';
+import { LAUNCH_TEMPLATE_KEYS, seedLaunchTemplates } from '../src/dev/launch-templates';
 
 describe('seedLaunchTemplates (importable starter content)', () => {
   it('imports photography, cycling, and 3D printing workflows into an empty library', async () => {

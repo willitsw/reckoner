@@ -1,16 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-
-import { createMemoryLibrary } from '../src/adapters/memory/process-repository';
 import { createMemoryMediaUploadQueue } from '../src/adapters/memory/media-upload-queue';
+import { createMemoryLibrary } from '../src/adapters/memory/process-repository';
 import { filterPendingMediaForTarget } from '../src/modules/process/filter-pending-media';
 import type { PendingMediaUpload } from '../src/ports/media-upload-queue';
 
 const owner = 'user_1';
 
 function pending(
-  partial: Partial<PendingMediaUpload> &
-    Pick<PendingMediaUpload, 'id' | 'processId' | 'localPath'>,
+  partial: Partial<PendingMediaUpload> & Pick<PendingMediaUpload, 'id' | 'processId' | 'localPath'>,
 ): PendingMediaUpload {
   return {
     stepId: null,
@@ -98,7 +96,10 @@ describe('pending vs uploaded media via upload queue', () => {
     online = true;
     const result = await queue.drain();
     assert.equal(result.uploaded, 1);
-    assert.deepEqual(filterPendingMediaForTarget(await queue.listPending(), process.id, step.id), []);
+    assert.deepEqual(
+      filterPendingMediaForTarget(await queue.listPending(), process.id, step.id),
+      [],
+    );
 
     const uploaded = await media.listForStep(process.id, step.id);
     assert.equal(uploaded.length, 1);

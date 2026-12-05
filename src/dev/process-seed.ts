@@ -1,5 +1,5 @@
-import type { ProcessRepository } from '@/src/ports/process-repository';
 import type { UserId } from '@/src/domain/types';
+import type { ProcessRepository } from '@/src/ports/process-repository';
 
 export type SeedProcessLibraryOptions = {
   /** When true, seed even if the owner already has live processes. */
@@ -56,7 +56,7 @@ export async function seedProcessSpecs(
     if (!processId) continue;
 
     for (const step of spec.steps) {
-      const childProcessId = step.include ? byKey.get(step.include) ?? null : null;
+      const childProcessId = step.include ? (byKey.get(step.include) ?? null) : null;
       await processes.createStep({
         processId,
         body: step.body,

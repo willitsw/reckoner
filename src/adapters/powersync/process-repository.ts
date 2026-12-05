@@ -196,10 +196,7 @@ export function createPowerSyncProcessRepository(
       );
       return rows
         .map(mapProcess)
-        .sort(
-          (a, b) =>
-            b.updatedAt.localeCompare(a.updatedAt) || a.title.localeCompare(b.title),
-        );
+        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || a.title.localeCompare(b.title));
     },
 
     async getProcess(processId) {
@@ -383,7 +380,11 @@ export function createPowerSyncProcessRepository(
         `SELECT position FROM steps WHERE process_id = ? AND deleted_at IS NULL`,
         [input.processId],
       );
-      const last = siblings.map((s) => s.position).sort(compareRank).at(-1) ?? null;
+      const last =
+        siblings
+          .map((s) => s.position)
+          .sort(compareRank)
+          .at(-1) ?? null;
       const position = input.position ?? rankBetween(last, null);
       const timestamp = nowIso();
       const id = newId();

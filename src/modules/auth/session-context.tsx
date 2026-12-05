@@ -1,18 +1,8 @@
 import * as Linking from 'expo-linking';
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react';
+import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 
 import { getContainer } from '@/src/di/container';
-import {
-  trackAppSignedIn,
-  type AuthProviderAnalytics,
-} from '@/src/modules/analytics/activation';
+import { type AuthProviderAnalytics, trackAppSignedIn } from '@/src/modules/analytics/activation';
 import type {
   AuthSession,
   OAuthProvider,
@@ -163,15 +153,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         await auth.signOut();
       },
     }),
-    [
-      auth,
-      analytics,
-      activationLedger,
-      session,
-      loading,
-      pendingPasswordReset,
-      callbackError,
-    ],
+    [auth, analytics, activationLedger, session, loading, pendingPasswordReset, callbackError],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

@@ -24,10 +24,7 @@ describe('PowerSync web workers (Expo / Metro)', () => {
 
   it('ships the bundled worker under public/@powersync for Expo static hosting', () => {
     const workerPath = path.join(process.cwd(), 'public', '@powersync', 'worker.js');
-    assert.ok(
-      fs.existsSync(workerPath),
-      `missing ${workerPath}; run npm run powersync:web-assets`,
-    );
+    assert.ok(fs.existsSync(workerPath), `missing ${workerPath}; run npm run powersync:web-assets`);
   });
 
   it('asks Metro to resolve @powersync/web with the react-native-web export condition', () => {

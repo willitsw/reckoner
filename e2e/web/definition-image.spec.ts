@@ -1,12 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import {
-  addStep,
-  attachImageViaChooser,
-  byTestId,
-  createNamedProcess,
-  typeInto,
-} from './helpers';
+import { addStep, attachImageViaChooser, byTestId, createNamedProcess, typeInto } from './helpers';
 
 test.describe('definition image attach', () => {
   test('attach, caption, cover, run, and soft-delete on web', async ({ page }) => {

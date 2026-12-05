@@ -85,10 +85,11 @@ export function createSupabaseMediaRepository(deps: SupabaseMediaRepositoryDeps)
   async function nextPosition(processId: ProcessId, stepId: StepId | null, explicit?: string) {
     if (explicit !== undefined) return explicit;
     const siblings = await deps.rows.listForStep(processId, stepId);
-    const last = siblings
-      .map((asset) => asset.position)
-      .sort(compareRank)
-      .at(-1) ?? null;
+    const last =
+      siblings
+        .map((asset) => asset.position)
+        .sort(compareRank)
+        .at(-1) ?? null;
     return rankBetween(last, null);
   }
 
@@ -349,7 +350,11 @@ export function createSupabaseMediaAssetsStore(client: SupabaseClient): MediaAss
     },
 
     async findById(id) {
-      const { data, error } = await client.from('media_assets').select('*').eq('id', id).maybeSingle();
+      const { data, error } = await client
+        .from('media_assets')
+        .select('*')
+        .eq('id', id)
+        .maybeSingle();
       if (error) throw error;
       return data ? fromRow(data as MediaAssetRow) : null;
     },
