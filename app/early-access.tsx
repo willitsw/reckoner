@@ -62,19 +62,16 @@ function firstParam(value: string | string[] | undefined): string | undefined {
 export default function EarlyAccessScreen() {
   const params = useLocalSearchParams();
   const router = useRouter();
-  const { earlyAccess, analytics, growthAttribution, pendingTemplateImport } = useMemo(() => {
+  const { earlyAccess, analytics, growthAttribution } = useMemo(() => {
     const container = getContainer();
     return {
       earlyAccess: container.earlyAccess,
       analytics: container.analytics,
       growthAttribution: container.growthAttribution,
-      pendingTemplateImport: container.pendingTemplateImport,
     };
   }, []);
   const scrollRef = useRef<ScrollView>(null);
   const formOffsetY = useRef(0);
-
-  const pendingTemplateId = firstParam(params.template_id as string | string[] | undefined)?.trim();
 
   const attribution = useMemo(
     () =>
@@ -87,15 +84,6 @@ export default function EarlyAccessScreen() {
       }),
     [params.source, params.utm_source, params.utm_medium, params.utm_campaign, params.utm_content],
   );
-
-  // Persist opaque template_id from public-page CTA across early-access → sign-in.
-  useEffect(() => {
-    if (!pendingTemplateId) return;
-    void pendingTemplateImport.save({
-      templateId: pendingTemplateId,
-      savedAt: new Date().toISOString(),
-    });
-  }, [pendingTemplateId, pendingTemplateImport]);
 
   const [email, setEmail] = useState('');
   const [primaryHobby, setPrimaryHobby] = useState<EarlyAccessHobby | ''>('');
@@ -334,12 +322,7 @@ export default function EarlyAccessScreen() {
 
           <Pressable
             accessibilityRole="link"
-            onPress={() =>
-              router.push({
-                pathname: '/sign-in',
-                params: pendingTemplateId ? { template_id: pendingTemplateId } : {},
-              })
-            }
+            onPress={() => router.push('/sign-in')}
             style={styles.signInLink}
             testID="early-access-sign-in-link"
           >

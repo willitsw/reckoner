@@ -20,7 +20,7 @@ export { createMemoryActivationLedger, type ActivationLedger };
 
 export type AuthProviderAnalytics = 'email' | 'apple' | 'google' | 'other' | 'unknown';
 
-export type ProcessCreateSource = 'blank' | 'template_import' | 'duplicate' | 'unknown';
+export type ProcessCreateSource = 'blank' | 'duplicate' | 'unknown';
 
 export type StepKindAnalytics =
   | 'check'
