@@ -1,5 +1,8 @@
-import type { EarlyAccessAttribution, EarlyAccessSignupRecord } from '@/src/ports/early-access-signup';
 import type { AnalyticsProperties } from '@/src/ports/analytics';
+import type {
+  EarlyAccessAttribution,
+  EarlyAccessSignupRecord,
+} from '@/src/ports/early-access-signup';
 import type { GrowthAttributionSnapshot } from '@/src/ports/growth-attribution';
 
 /** Taxonomy hobby_wedge allowlist (docs/analytics-taxonomy.md). */
@@ -49,9 +52,7 @@ function utmOrUnknown(value: string | null | undefined): string {
  * Parse landing query / body params into analytics-ready attribution.
  * Missing values become explicit `unknown` — never throws.
  */
-export function normalizeGrowthAttribution(
-  params: Record<string, unknown>,
-): GrowthAttribution {
+export function normalizeGrowthAttribution(params: Record<string, unknown>): GrowthAttribution {
   const utmSource = utmOrUnknown(asNullableString(params.utm_source ?? params.utmSource));
   const utmMedium = utmOrUnknown(asNullableString(params.utm_medium ?? params.utmMedium));
   const utmCampaign = utmOrUnknown(asNullableString(params.utm_campaign ?? params.utmCampaign));

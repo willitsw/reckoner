@@ -23,7 +23,10 @@ export function registerRunRepositoryContract(label: string, createLibrary: RunL
     it('keeps one in-progress run, stores checks by path, and keeps them after start again', async () => {
       const { processes, runs } = await createLibrary();
       const processRow = await processes.createProcess({ ownerId: owner, title: 'Pack-out' });
-      const action = await processes.createStep({ processId: processRow.id, body: 'Charge batteries' });
+      const action = await processes.createStep({
+        processId: processRow.id,
+        body: 'Charge batteries',
+      });
       const heading = await processes.createStep({
         processId: processRow.id,
         body: 'Kit',

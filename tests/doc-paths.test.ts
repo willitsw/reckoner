@@ -41,7 +41,10 @@ describe('findBrokenDocPaths (docs:check)', () => {
   });
 
   it('reports the file, line and text of a path that does not exist', () => {
-    write('README.md', 'ok `src/ports/runs.ts`\n\nbroken `src/ports/missing.ts`\nand [x](./docs/gone.md)\n');
+    write(
+      'README.md',
+      'ok `src/ports/runs.ts`\n\nbroken `src/ports/missing.ts`\nand [x](./docs/gone.md)\n',
+    );
     assert.deepEqual(check(['README.md']), [
       { file: 'README.md', line: 3, path: 'src/ports/missing.ts' },
       { file: 'README.md', line: 4, path: './docs/gone.md' },

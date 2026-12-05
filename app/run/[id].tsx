@@ -1,20 +1,20 @@
+import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 
 import { Text } from '@/components/Themed';
-import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
+import Colors from '@/constants/Colors';
+import { getContainer } from '@/src/di/container';
 import { processTitle } from '@/src/domain/process-title';
 import {
   expandRun,
   isRunComplete,
   isSatisfied,
-  requiredProgress,
   type RunNode,
+  requiredProgress,
 } from '@/src/domain/run';
 import type { MediaAsset, Process, ProcessId, Run, Step } from '@/src/domain/types';
-import { getContainer } from '@/src/di/container';
 import {
   checkRunStepWithAnalytics,
   openRunWithAnalytics,
@@ -161,7 +161,8 @@ export default function RunScreen() {
         {progress.total > 0 ? (
           <Text
             testID="run-progress"
-            style={[styles.progress, { color: complete ? colors.tint : colors.textSecondary }]}>
+            style={[styles.progress, { color: complete ? colors.tint : colors.textSecondary }]}
+          >
             {progress.done} of {progress.total}
           </Text>
         ) : null}
@@ -173,7 +174,8 @@ export default function RunScreen() {
             style={({ pressed }) => [
               styles.done,
               { backgroundColor: colors.tint, opacity: pressed ? 0.8 : 1 },
-            ]}>
+            ]}
+          >
             <Text style={styles.doneLabel}>Done</Text>
           </Pressable>
         ) : null}
@@ -233,7 +235,8 @@ export default function RunScreen() {
             {confirmingReset ? (
               <Text
                 testID="run-start-again-confirm-copy"
-                style={{ color: colors.textSecondary, lineHeight: 20 }}>
+                style={{ color: colors.textSecondary, lineHeight: 20 }}
+              >
                 Start again? Checks on this run will be cleared.
               </Text>
             ) : null}
@@ -245,7 +248,8 @@ export default function RunScreen() {
                   style={({ pressed }) => [
                     styles.tool,
                     { borderColor: colors.border, opacity: pressed ? 0.7 : 1 },
-                  ]}>
+                  ]}
+                >
                   <Text style={{ color: colors.text, fontWeight: '600' }}>Cancel</Text>
                 </Pressable>
               ) : null}
@@ -267,7 +271,8 @@ export default function RunScreen() {
                 style={({ pressed }) => [
                   styles.tool,
                   { borderColor: colors.border, opacity: pressed ? 0.7 : 1 },
-                ]}>
+                ]}
+              >
                 <Text style={{ color: colors.text, fontWeight: '600' }}>Start again</Text>
               </Pressable>
             </View>
@@ -367,7 +372,8 @@ function RunRow({
             accessibilityRole="checkbox"
             accessibilityLabel={nodeLabel(node)}
             accessibilityState={{ checked: boxOn }}
-            style={styles.action}>
+            style={styles.action}
+          >
             <View
               style={[
                 styles.box,
@@ -375,7 +381,8 @@ function RunRow({
                   borderColor: boxOn ? colors.tint : colors.border,
                   backgroundColor: boxOn ? colors.tint : 'transparent',
                 },
-              ]}>
+              ]}
+            >
               {boxOn ? <Text style={styles.mark}>✓</Text> : null}
             </View>
             <Text style={{ color: colors.text, fontSize: 16, lineHeight: 22, flex: 1 }}>
@@ -401,7 +408,8 @@ function RunRow({
               {node.include?.unavailable ? (
                 <Text
                   testID={`run-include-unavailable-${node.path}`}
-                  style={{ color: colors.textSecondary, fontSize: 13 }}>
+                  style={{ color: colors.textSecondary, fontSize: 13 }}
+                >
                   Not available
                 </Text>
               ) : null}
@@ -426,7 +434,9 @@ function RunRow({
         </View>
       )}
       {node.step.kind !== 'action' && node.step.notes.trim() ? (
-        <Text style={{ color: colors.textSecondary, fontSize: 14, lineHeight: 20 }}>{node.step.notes}</Text>
+        <Text style={{ color: colors.textSecondary, fontSize: 14, lineHeight: 20 }}>
+          {node.step.notes}
+        </Text>
       ) : null}
       {node.step.kind !== 'action' ? stepMediaStrip : null}
 

@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-
-import { createMemoryLibrary } from '../src/adapters/memory/process-repository';
 import { createMemoryMediaUploadQueue } from '../src/adapters/memory/media-upload-queue';
+import { createMemoryLibrary } from '../src/adapters/memory/process-repository';
 import {
-  MEDIA_BUCKET,
   createSupabaseMediaRepository,
+  MEDIA_BUCKET,
   type MediaAssetsStore,
   type MediaStorageClient,
 } from '../src/adapters/supabase/media-repository';
@@ -63,9 +62,7 @@ function createFakeMediaAssetsStore(): MediaAssetsStore & { rows: Map<MediaId, M
     async listForStep(processId: ProcessId, stepId: StepId | null) {
       return [...rows.values()].filter(
         (asset) =>
-          asset.processId === processId &&
-          asset.stepId === stepId &&
-          asset.deletedAt === null,
+          asset.processId === processId && asset.stepId === stepId && asset.deletedAt === null,
       );
     },
     async update(id, patch) {

@@ -29,8 +29,8 @@ import {
 import { installE2EOnlineSeam, readIsOnline } from '@/src/di/e2e-online-seam';
 import { withLocalWipe, withSignOutLocalWipe } from '@/src/modules/account/with-local-wipe';
 import {
-  createMemoryActivationLedger,
   type ActivationLedger,
+  createMemoryActivationLedger,
 } from '@/src/modules/analytics/activation-ledger';
 import type { AccountPort } from '@/src/ports/account';
 import type { AnalyticsPort } from '@/src/ports/analytics';
@@ -113,7 +113,10 @@ export function getContainer(): AppContainer {
   let processes: ProcessRepository = memory.processes;
   let runs: RunRepository = memory.runs;
   if (powerSyncConfigured && supabase) {
-    const powerSyncUrl = process.env.EXPO_PUBLIC_POWERSYNC_URL!;
+    const powerSyncUrl = process.env.EXPO_PUBLIC_POWERSYNC_URL?.trim();
+    if (!powerSyncUrl) {
+      throw new Error('EXPO_PUBLIC_POWERSYNC_URL is required when PowerSync is configured');
+    }
     const connector = createSupabasePowerSyncConnector({ supabase, powerSyncUrl });
     const syncLibrary = createPowerSyncLibrary({
       openDb: async () => {
@@ -126,7 +129,9 @@ export function getContainer(): AppContainer {
     runs = syncLibrary.runs;
   }
 
-  const account = supabase ? createSupabaseAccountAdapter(supabase) : createMemoryAccountAdapter(auth);
+  const account = supabase
+    ? createSupabaseAccountAdapter(supabase)
+    : createMemoryAccountAdapter(auth);
 
   // Feature-facing media stays memory for list/UI until synced media lands.
   // Queue drain uses the online Storage+row path when Supabase is configured.

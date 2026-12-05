@@ -8,10 +8,7 @@
  */
 import { execFileSync } from 'node:child_process';
 
-import {
-  findStaleMemoryHits,
-  parseMemoriesJson,
-} from './lib/bd-memories';
+import { findStaleMemoryHits, parseMemoriesJson } from './lib/bd-memories';
 
 function runBdJson(args: string[]): unknown {
   const out = execFileSync('bd', [...args, '--json'], {
@@ -21,8 +18,7 @@ function runBdJson(args: string[]): unknown {
   // bd may print warnings on stdout before JSON; take the first JSON value.
   const startObj = out.indexOf('{');
   const startArr = out.indexOf('[');
-  const start =
-    startObj < 0 ? startArr : startArr < 0 ? startObj : Math.min(startObj, startArr);
+  const start = startObj < 0 ? startArr : startArr < 0 ? startObj : Math.min(startObj, startArr);
   if (start < 0) throw new Error(`bd ${args.join(' ')}: no JSON in output`);
   return JSON.parse(out.slice(start));
 }

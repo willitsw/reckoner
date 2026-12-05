@@ -7,9 +7,7 @@ export type PickedImage = {
   byteSize: number | null;
 };
 
-async function fromResult(
-  result: ImagePicker.ImagePickerResult,
-): Promise<PickedImage | null> {
+async function fromResult(result: ImagePicker.ImagePickerResult): Promise<PickedImage | null> {
   if (result.canceled || !result.assets[0]) return null;
   const asset = result.assets[0];
   return {

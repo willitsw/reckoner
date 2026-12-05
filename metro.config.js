@@ -1,9 +1,8 @@
-const osModule = require('os');
+const osModule = require('node:os');
 
 // Metro calls os.availableParallelism() (Node >= 18.14). IDE/shells sometimes
 // start Expo with an older Node, or an interop-wrapped `os` without that API.
-const os =
-  osModule && osModule.__esModule && osModule.default ? osModule.default : osModule;
+const os = osModule?.__esModule && osModule.default ? osModule.default : osModule;
 if (typeof os.availableParallelism !== 'function') {
   os.availableParallelism = () => Math.max(1, os.cpus().length);
 }
@@ -18,8 +17,7 @@ const config = getDefaultConfig(__dirname);
 // builds workers from `import.meta.url` (Invalid base URL under Expo web).
 // https://docs.powersync.com/client-sdk-references/react-native-and-expo/react-native-web-support
 config.resolver.unstable_enablePackageExports = true;
-config.resolver.unstable_conditionsByPlatform =
-  config.resolver.unstable_conditionsByPlatform ?? {};
+config.resolver.unstable_conditionsByPlatform = config.resolver.unstable_conditionsByPlatform ?? {};
 config.resolver.unstable_conditionsByPlatform.web =
   config.resolver.unstable_conditionsByPlatform.web ?? [];
 if (!config.resolver.unstable_conditionsByPlatform.web.includes('react-native-web')) {

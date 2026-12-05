@@ -1,11 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import {
-  addNamedProcessFromLibrary,
-  addStep,
-  byTestId,
-  createNamedProcess,
-} from './helpers';
+import { addNamedProcessFromLibrary, addStep, byTestId, createNamedProcess } from './helpers';
 
 test.describe('run screen', () => {
   test('Start again confirms clear, Cancel keeps checks', async ({ page }) => {

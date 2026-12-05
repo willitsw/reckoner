@@ -54,9 +54,7 @@ describe('activation dashboard report (METRICS-005)', () => {
       hobbyWedge: 'cycling',
       channel: 'reddit',
     });
-    assert.deepEqual(filtered, [
-      { channel: 'reddit', hobbyWedge: 'cycling', count: 2 },
-    ]);
+    assert.deepEqual(filtered, [{ channel: 'reddit', hobbyWedge: 'cycling', count: 2 }]);
   });
 
   it('computes funnel rates and filters by hobby wedge / channel', async () => {

@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -7,11 +8,10 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { useRouter } from 'expo-router';
 
 import { Text } from '@/components/Themed';
-import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
+import Colors from '@/constants/Colors';
 import { useSession } from '@/src/modules/auth/session-context';
 
 export default function ResetPasswordScreen() {
@@ -46,12 +46,14 @@ export default function ResetPasswordScreen() {
     return (
       <View
         testID="reset-password-screen"
-        style={[styles.screen, { backgroundColor: colors.background }]}>
+        style={[styles.screen, { backgroundColor: colors.background }]}
+      >
         <View style={styles.inner}>
           <Text style={[styles.brand, { color: colors.text }]}>Reset password</Text>
           <Text
             testID="reset-password-invalid"
-            style={[styles.lede, { color: colors.textSecondary }]}>
+            style={[styles.lede, { color: colors.textSecondary }]}
+          >
             {callbackError ??
               'This reset link is invalid or expired. Request a new one and open it on this device.'}
           </Text>
@@ -61,7 +63,8 @@ export default function ResetPasswordScreen() {
             style={({ pressed }) => [
               styles.primary,
               { backgroundColor: colors.tint, opacity: pressed ? 0.7 : 1 },
-            ]}>
+            ]}
+          >
             <Text style={styles.primaryLabel}>Back to sign in</Text>
           </Pressable>
         </View>
@@ -73,7 +76,8 @@ export default function ResetPasswordScreen() {
     <KeyboardAvoidingView
       testID="reset-password-screen"
       style={[styles.screen, { backgroundColor: colors.background }]}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+    >
       <View style={styles.inner}>
         <Text style={[styles.brand, { color: colors.text }]}>Choose a new password</Text>
         <Text style={[styles.lede, { color: colors.textSecondary }]}>
@@ -117,7 +121,8 @@ export default function ResetPasswordScreen() {
           style={({ pressed }) => [
             styles.primary,
             { backgroundColor: colors.tint, opacity: pressed || !canSubmit ? 0.7 : 1 },
-          ]}>
+          ]}
+        >
           <Text style={styles.primaryLabel}>{busy ? 'Saving…' : 'Update password'}</Text>
         </Pressable>
       </View>

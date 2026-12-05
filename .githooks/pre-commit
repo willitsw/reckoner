@@ -11,4 +11,5 @@ if [[ -s "${HOME}/.nvm/nvm.sh" && -f .nvmrc ]]; then
 fi
 
 npm run docs:check
+npm run lint
 npm test

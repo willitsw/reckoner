@@ -1,10 +1,10 @@
+import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
 
 import { Text } from '@/components/Themed';
-import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
+import Colors from '@/constants/Colors';
 import { getContainer } from '@/src/di/container';
 import type { Account } from '@/src/domain/types';
 import { useAppLock } from '@/src/modules/auth/app-lock';
@@ -143,7 +143,8 @@ export default function AccountScreen() {
     <ScrollView
       testID="account-screen"
       style={{ backgroundColor: colors.background }}
-      contentContainerStyle={styles.screen}>
+      contentContainerStyle={styles.screen}
+    >
       <Text style={[styles.title, { color: colors.text }]}>Account</Text>
 
       {loadError ? (
@@ -159,7 +160,12 @@ export default function AccountScreen() {
           value={account?.email ?? 'Not set'}
           colors={colors}
         />
-        <View style={[styles.field, { borderBottomColor: colors.border, borderBottomWidth: StyleSheet.hairlineWidth }]}>
+        <View
+          style={[
+            styles.field,
+            { borderBottomColor: colors.border, borderBottomWidth: StyleSheet.hairlineWidth },
+          ]}
+        >
           <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>Name</Text>
           <TextInput
             testID="account-name"
@@ -188,8 +194,11 @@ export default function AccountScreen() {
               style={({ pressed }) => [
                 styles.secondaryButton,
                 { borderColor: colors.border, opacity: pressed || nameBusy ? 0.7 : 1 },
-              ]}>
-              <Text style={{ color: colors.text, fontWeight: '600' }}>{nameBusy ? 'Saving…' : 'Save name'}</Text>
+              ]}
+            >
+              <Text style={{ color: colors.text, fontWeight: '600' }}>
+                {nameBusy ? 'Saving…' : 'Save name'}
+              </Text>
             </Pressable>
           ) : null}
         </View>
@@ -217,7 +226,8 @@ export default function AccountScreen() {
 
       <View
         testID="account-password-card"
-        style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
+      >
         <Text style={[styles.cardTitle, { color: colors.text }]}>Password</Text>
         <TextInput
           testID="account-password-current"
@@ -266,7 +276,8 @@ export default function AccountScreen() {
           style={({ pressed }) => [
             styles.secondaryButton,
             { borderColor: colors.border, opacity: pressed || !passwordReady ? 0.7 : 1 },
-          ]}>
+          ]}
+        >
           <Text style={{ color: colors.text, fontWeight: '600' }}>
             {passwordBusy ? 'Updating…' : 'Update password'}
           </Text>
@@ -284,7 +295,8 @@ export default function AccountScreen() {
 
       <View
         testID="account-privacy-card"
-        style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
+      >
         <Text style={[styles.cardTitle, { color: colors.text }]}>Privacy & product analytics</Text>
         <Text testID="account-privacy-copy" style={{ color: colors.textSecondary, lineHeight: 20 }}>
           Reckoner records a small set of product events (for example: signed in, process created,
@@ -295,7 +307,8 @@ export default function AccountScreen() {
 
       <View
         testID="account-lock-card"
-        style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
+      >
         <Text style={[styles.cardTitle, { color: colors.text }]}>
           {appLock.available ? appLock.label : 'Face ID'}
         </Text>
@@ -317,7 +330,8 @@ export default function AccountScreen() {
             style={({ pressed }) => [
               styles.secondaryButton,
               { borderColor: colors.border, opacity: pressed || lockBusy ? 0.7 : 1 },
-            ]}>
+            ]}
+          >
             <Text style={{ color: colors.text, fontWeight: '600' }}>
               {lockBusy
                 ? 'Waiting…'
@@ -331,7 +345,8 @@ export default function AccountScreen() {
 
       <View
         testID="account-delete-card"
-        style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
+      >
         <Text style={[styles.cardTitle, { color: colors.text }]}>Delete account</Text>
         <Text style={{ color: colors.textSecondary, lineHeight: 20 }}>
           {confirming
@@ -367,7 +382,8 @@ export default function AccountScreen() {
               style={({ pressed }) => [
                 styles.dangerButton,
                 { opacity: pressed || busy || !deletePassword ? 0.7 : 1 },
-              ]}>
+              ]}
+            >
               <Text style={styles.dangerLabel}>{busy ? 'Deleting…' : 'Delete account'}</Text>
             </Pressable>
             <Pressable
@@ -382,7 +398,8 @@ export default function AccountScreen() {
                 styles.secondaryButton,
                 styles.confirmSecondary,
                 { borderColor: colors.border, opacity: pressed || busy ? 0.7 : 1 },
-              ]}>
+              ]}
+            >
               <Text style={{ color: colors.text, fontWeight: '600' }}>Keep account</Text>
             </Pressable>
           </View>
@@ -393,7 +410,8 @@ export default function AccountScreen() {
             style={({ pressed }) => [
               styles.secondaryButton,
               { borderColor: colors.danger, opacity: pressed ? 0.7 : 1 },
-            ]}>
+            ]}
+          >
             <Text style={{ color: colors.danger, fontWeight: '600' }}>Delete account</Text>
           </Pressable>
         )}
@@ -404,8 +422,13 @@ export default function AccountScreen() {
         onPress={() => void signOut()}
         style={({ pressed }) => [
           styles.signOut,
-          { backgroundColor: colors.surface, borderColor: colors.border, opacity: pressed ? 0.7 : 1 },
-        ]}>
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.border,
+            opacity: pressed ? 0.7 : 1,
+          },
+        ]}
+      >
         <Text style={{ color: colors.text, fontWeight: '600' }}>Sign out</Text>
       </Pressable>
     </ScrollView>
@@ -433,9 +456,13 @@ function Field({
       style={[
         styles.field,
         !last && { borderBottomColor: colors.border, borderBottomWidth: StyleSheet.hairlineWidth },
-      ]}>
+      ]}
+    >
       <Text style={[styles.fieldLabel, { color: colors.textSecondary }]}>{label}</Text>
-      <Text selectable style={[styles.fieldValue, { color: colors.text }, mono ? styles.mono : null]}>
+      <Text
+        selectable
+        style={[styles.fieldValue, { color: colors.text }, mono ? styles.mono : null]}
+      >
         {value}
       </Text>
     </View>

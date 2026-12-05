@@ -93,7 +93,10 @@ describe('definition media', () => {
 
     assert.equal((await media.listForProcess(process.id)).filter((a) => a.isCover).length, 1);
     assert.equal((await media.updateMedia(first.id, {})).isCover, false);
-    assert.equal((await media.listForProcess(process.id)).find((a) => a.id === second.id)?.isCover, true);
+    assert.equal(
+      (await media.listForProcess(process.id)).find((a) => a.id === second.id)?.isCover,
+      true,
+    );
 
     await media.updateMedia(first.id, { isCover: true });
     const afterUpdate = await media.listForProcess(process.id);

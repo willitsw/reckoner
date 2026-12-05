@@ -65,7 +65,10 @@ function toPathCandidate(raw: string, rootEntries: Set<string>): string | null {
   let text = raw.trim();
   if (/\s/.test(text) || /:\/\/|^mailto:|^#/.test(text)) return null;
   if (/[*<>{}$|\\@=,]|\.\.\./.test(text)) return null;
-  text = text.replace(/#.*$/, '').replace(/:\d+(-\d+)?$/, '').replace(/\/+$/, '');
+  text = text
+    .replace(/#.*$/, '')
+    .replace(/:\d+(-\d+)?$/, '')
+    .replace(/\/+$/, '');
   if (text === '') return null;
 
   const explicit = text.startsWith('./') || text.startsWith('../');
@@ -118,7 +121,8 @@ export function findBrokenDocPaths(options: DocPathOptions): BrokenDocPath[] {
       }
 
       const targets = [resolve(docDir, candidate)];
-      if (!candidate.startsWith('./') && !candidate.startsWith('../')) targets.push(resolve(root, candidate));
+      if (!candidate.startsWith('./') && !candidate.startsWith('../'))
+        targets.push(resolve(root, candidate));
       if (!targets.some((target) => existsSync(target))) {
         broken.push({ file, line, path: text.trim() });
       }

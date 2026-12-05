@@ -3,10 +3,7 @@ import { describe, it } from 'node:test';
 
 import { createMemoryLibrary } from '../src/adapters/memory/process-repository';
 import type { MediaAsset } from '../src/domain/types';
-import {
-  definitionAudio,
-  definitionImages,
-} from '../src/modules/process/split-definition-media';
+import { definitionAudio, definitionImages } from '../src/modules/process/split-definition-media';
 
 const owner = 'user_1';
 

@@ -141,8 +141,9 @@ export function createMemoryLibrary(): MemoryLibrary {
 
   function inProgressRun(processId: ProcessId) {
     return (
-      [...runs.values()].find((run) => run.processId === processId && run.status === 'in_progress') ??
-      null
+      [...runs.values()].find(
+        (run) => run.processId === processId && run.status === 'in_progress',
+      ) ?? null
     );
   }
 
@@ -246,7 +247,8 @@ export function createMemoryLibrary(): MemoryLibrary {
 
     async unarchiveProcess(processId) {
       const existing = requireProcess(processId);
-      if (existing.deletedAt) throw new Error('A deleted process cannot be restored from the archive.');
+      if (existing.deletedAt)
+        throw new Error('A deleted process cannot be restored from the archive.');
       return touch(existing, { archivedAt: null });
     },
 
@@ -279,7 +281,11 @@ export function createMemoryLibrary(): MemoryLibrary {
       const siblings = [...steps.values()].filter(
         (s) => s.processId === input.processId && s.deletedAt === null,
       );
-      const last = siblings.map((s) => s.position).sort(compareRank).at(-1) ?? null;
+      const last =
+        siblings
+          .map((s) => s.position)
+          .sort(compareRank)
+          .at(-1) ?? null;
       const position = input.position ?? rankBetween(last, null);
       const step: Step = {
         id: id('step'),
@@ -361,7 +367,7 @@ export function createMemoryLibrary(): MemoryLibrary {
 
     async check(runId, stepId, occurrencePath) {
       const run = runs.get(runId);
-      if (!run || run.status !== 'in_progress') {
+      if (run?.status !== 'in_progress') {
         throw new Error('That run is no longer in progress.');
       }
       const step = steps.get(stepId);
@@ -394,7 +400,7 @@ export function createMemoryLibrary(): MemoryLibrary {
 
     async uncheck(runId, occurrencePath) {
       const run = runs.get(runId);
-      if (!run || run.status !== 'in_progress') {
+      if (run?.status !== 'in_progress') {
         throw new Error('That run is no longer in progress.');
       }
       for (const [checkId, check] of checks) {

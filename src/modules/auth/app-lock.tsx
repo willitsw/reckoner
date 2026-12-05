@@ -1,12 +1,12 @@
 import {
   createContext,
+  type ReactNode,
   useCallback,
   useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
-  type ReactNode,
 } from 'react';
 import { AppState, Pressable, StyleSheet, View } from 'react-native';
 
@@ -14,10 +14,7 @@ import { Text } from '@/components/Themed';
 import { useColorScheme } from '@/components/useColorScheme';
 import Colors from '@/constants/Colors';
 import { getContainer } from '@/src/di/container';
-import {
-  createAppLockGate,
-  type AppLockSnapshot,
-} from '@/src/modules/auth/app-lock-gate';
+import { type AppLockSnapshot, createAppLockGate } from '@/src/modules/auth/app-lock-gate';
 import { useSession } from '@/src/modules/auth/session-context';
 
 type AppLockContextValue = {
@@ -134,7 +131,8 @@ export function AppLockScreen() {
         style={({ pressed }) => [
           styles.primary,
           { backgroundColor: colors.tint, opacity: pressed ? 0.7 : 1 },
-        ]}>
+        ]}
+      >
         <Text style={styles.primaryLabel}>Unlock</Text>
       </Pressable>
       <Pressable onPress={() => void signOut()} style={styles.signOut}>

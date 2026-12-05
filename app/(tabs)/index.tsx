@@ -1,16 +1,10 @@
-import { useCallback, useState } from 'react';
-import {
-  FlatList,
-  Pressable,
-  StyleSheet,
-  TextInput,
-  View,
-} from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Text } from '@/components/Themed';
-import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
+import Colors from '@/constants/Colors';
 import { seedDemoLibrary } from '@/src/dev/demo-library';
 import { getContainer } from '@/src/di/container';
 import { processTitle } from '@/src/domain/process-title';
@@ -37,13 +31,15 @@ export default function LibraryScreen() {
       ? await repo.listArchivedProcesses(session.user.id)
       : await repo.listProcesses(session.user.id);
     const running = await Promise.all(
-      list.map(async (process) => [
-        process.id,
-        (await getContainer().runs.getInProgressRun(process.id)) !== null,
-      ] as const),
+      list.map(
+        async (process) =>
+          [process.id, (await getContainer().runs.getInProgressRun(process.id)) !== null] as const,
+      ),
     );
     setProcesses(list);
-    setInProgressIds(new Set(running.filter(([, active]) => active).map(([processId]) => processId)));
+    setInProgressIds(
+      new Set(running.filter(([, active]) => active).map(([processId]) => processId)),
+    );
   }, [session, showArchived]);
 
   useFocusEffect(
@@ -115,7 +111,8 @@ export default function LibraryScreen() {
       <Pressable
         testID="library-archive-toggle"
         onPress={() => setShowArchived((current) => !current)}
-        style={styles.archiveToggle}>
+        style={styles.archiveToggle}
+      >
         <Text style={{ color: colors.tint, fontWeight: '600' }}>
           {showArchived ? 'Back to library' : 'Archived'}
         </Text>
@@ -125,19 +122,16 @@ export default function LibraryScreen() {
         testID="library-list"
         data={filtered}
         keyExtractor={(item) => item.id}
-        contentContainerStyle={
-          filtered.length === 0 ? styles.emptyList : styles.listContent
-        }
+        contentContainerStyle={filtered.length === 0 ? styles.emptyList : styles.listContent}
         ListEmptyComponent={
           <View testID="library-empty" style={styles.empty}>
-            <Text
-              testID="library-empty-title"
-              style={[styles.emptyTitle, { color: colors.text }]}>
+            <Text testID="library-empty-title" style={[styles.emptyTitle, { color: colors.text }]}>
               {showArchived ? 'Nothing archived' : 'No processes yet'}
             </Text>
             <Text
               testID="library-empty-body"
-              style={[styles.emptyBody, { color: colors.textSecondary }]}>
+              style={[styles.emptyBody, { color: colors.textSecondary }]}
+            >
               {showArchived
                 ? 'Archived processes stay out of the library. You can still include them later.'
                 : 'Start with a pack-out, setup, or tune-up you already do. Nest shared steps with a live include when it helps.'}
@@ -154,7 +148,8 @@ export default function LibraryScreen() {
                     borderColor: colors.border,
                     opacity: pressed || seeding ? 0.7 : 1,
                   },
-                ]}>
+                ]}
+              >
                 <Text style={{ color: colors.tint, fontWeight: '600' }}>
                   {seeding ? 'Loading samples…' : 'Load sample processes'}
                 </Text>
@@ -169,15 +164,14 @@ export default function LibraryScreen() {
           return (
             <View
               testID={`process-row-${item.id}`}
-              style={[
-                styles.row,
-                { backgroundColor: colors.surface, borderColor: colors.border },
-              ]}>
+              style={[styles.row, { backgroundColor: colors.surface, borderColor: colors.border }]}
+            >
               <Pressable
                 onPress={() => router.push(`/process/${item.id}`)}
                 accessibilityRole="button"
                 accessibilityLabel={title}
-                style={({ pressed }) => [styles.rowMain, { opacity: pressed ? 0.7 : 1 }]}>
+                style={({ pressed }) => [styles.rowMain, { opacity: pressed ? 0.7 : 1 }]}
+              >
                 <Text style={[styles.rowTitle, { color: colors.text }]}>{title}</Text>
                 {item.pinnedAt ? (
                   <Text style={[styles.pin, { color: colors.textSecondary }]}>Pinned</Text>
@@ -192,7 +186,8 @@ export default function LibraryScreen() {
                 style={({ pressed }) => [
                   styles.run,
                   { backgroundColor: colors.tint, opacity: pressed ? 0.8 : 1 },
-                ]}>
+                ]}
+              >
                 <Text style={styles.runLabel}>{runLabel}</Text>
               </Pressable>
             </View>
@@ -208,7 +203,8 @@ export default function LibraryScreen() {
           style={({ pressed }) => [
             styles.fab,
             { backgroundColor: colors.tint, opacity: pressed || creating ? 0.8 : 1 },
-          ]}>
+          ]}
+        >
           <Text style={styles.fabLabel}>{creating ? 'Creating…' : 'New process'}</Text>
         </Pressable>
       )}

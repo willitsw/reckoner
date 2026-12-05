@@ -1,6 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-import { clearCachedAccount, readCachedAccount, writeCachedAccount } from '@/src/adapters/local/account-cache';
+import {
+  clearCachedAccount,
+  readCachedAccount,
+  writeCachedAccount,
+} from '@/src/adapters/local/account-cache';
 import { normalizeDisplayName } from '@/src/domain/display-name';
 import type { Account, Plan } from '@/src/domain/types';
 import type { AccountPort } from '@/src/ports/account';

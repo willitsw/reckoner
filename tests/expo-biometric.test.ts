@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-  createExpoBiometricAdapter,
   type BiometricLocalAuth,
   type BiometricPlatform,
   type BiometricStorage,
+  createExpoBiometricAdapter,
   type ExpoBiometricAdapterOptions,
 } from '../src/adapters/expo/biometric';
 
@@ -71,11 +71,13 @@ function createFakeStorage(initial: Record<string, string> = {}): BiometricStora
   };
 }
 
-function createAdapter(overrides: {
-  platform?: BiometricPlatform;
-  localAuth?: FakeLocalAuth;
-  storage?: BiometricStorage;
-} = {}) {
+function createAdapter(
+  overrides: {
+    platform?: BiometricPlatform;
+    localAuth?: FakeLocalAuth;
+    storage?: BiometricStorage;
+  } = {},
+) {
   const localAuth = overrides.localAuth ?? createFakeLocalAuth();
   const storage = overrides.storage ?? createFakeStorage();
   const options: ExpoBiometricAdapterOptions = {
@@ -98,16 +100,10 @@ describe('Expo BiometricPort adapter', () => {
 
     it('requires both hardware and enrollment', async () => {
       const noHardware = createFakeLocalAuth({ hasHardware: false, enrolled: true });
-      assert.equal(
-        await createAdapter({ localAuth: noHardware }).adapter.isAvailable(),
-        false,
-      );
+      assert.equal(await createAdapter({ localAuth: noHardware }).adapter.isAvailable(), false);
 
       const notEnrolled = createFakeLocalAuth({ hasHardware: true, enrolled: false });
-      assert.equal(
-        await createAdapter({ localAuth: notEnrolled }).adapter.isAvailable(),
-        false,
-      );
+      assert.equal(await createAdapter({ localAuth: notEnrolled }).adapter.isAvailable(), false);
 
       const ready = createFakeLocalAuth({ hasHardware: true, enrolled: true });
       assert.equal(await createAdapter({ localAuth: ready }).adapter.isAvailable(), true);
@@ -181,16 +177,10 @@ describe('Expo BiometricPort adapter', () => {
       const storage = createFakeStorage({ [LOCK_KEY]: '0' });
       const localAuth = createFakeLocalAuth();
 
-      assert.equal(
-        await createAdapter({ localAuth, storage }).adapter.isLockEnabled(),
-        false,
-      );
+      assert.equal(await createAdapter({ localAuth, storage }).adapter.isLockEnabled(), false);
 
       storage.map.delete(LOCK_KEY);
-      assert.equal(
-        await createAdapter({ localAuth, storage }).adapter.isLockEnabled(),
-        false,
-      );
+      assert.equal(await createAdapter({ localAuth, storage }).adapter.isLockEnabled(), false);
     });
 
     it('persists enable as 1 and clears on disable', async () => {

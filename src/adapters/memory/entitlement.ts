@@ -9,9 +9,7 @@ type MemoryEntitlementOptions = {
  * In-memory entitlement. Default production wiring stays always-free;
  * tests can inject `paid` without inventing meters.
  */
-export function createMemoryEntitlement(
-  options: MemoryEntitlementOptions = {},
-): EntitlementPort {
+export function createMemoryEntitlement(options: MemoryEntitlementOptions = {}): EntitlementPort {
   const plan = options.plan ?? 'free';
   return {
     async getPlan(userId) {

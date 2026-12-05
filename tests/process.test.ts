@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { createMemoryProcessRepository } from '../src/adapters/memory/process-repository';
-import { INCLUDE_DEPTH_LIMIT, assertLiveInclude } from '../src/domain/include';
+import { assertLiveInclude, INCLUDE_DEPTH_LIMIT } from '../src/domain/include';
 import { rankBetween } from '../src/domain/rank';
 import { normalizeUrl } from '../src/domain/url';
 import { positionAfterMove } from '../src/modules/process/order';
@@ -63,7 +63,9 @@ describe('positionAfterMove', () => {
     // Fractional ranks are code-point ordered, not locale strings.
     return steps
       .map((step) => (step.id === stepId ? { ...step, position } : step))
-      .sort((a, b) => (a.position < b.position ? -1 : a.position > b.position ? 1 : a.id.localeCompare(b.id)));
+      .sort((a, b) =>
+        a.position < b.position ? -1 : a.position > b.position ? 1 : a.id.localeCompare(b.id),
+      );
   }
 
   function assertStrictlyOrdered(steps: Ordered[]) {

@@ -79,9 +79,10 @@ const server = createServer(async (req, res) => {
     sendJson(res, 405, { error: 'Method not allowed.' });
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Signup failed.';
-    const status = message.toLowerCase().includes('required') || message.toLowerCase().includes('invalid')
-      ? 400
-      : 500;
+    const status =
+      message.toLowerCase().includes('required') || message.toLowerCase().includes('invalid')
+        ? 400
+        : 500;
     sendJson(res, status, { error: message });
   }
 });
