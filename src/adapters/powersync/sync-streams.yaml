@@ -1,6 +1,6 @@
 # Source of truth for PowerSync Sync Streams (owner-scoped via auth.user_id()).
 # If the dashboard drifts, re-deploy from this file — see README.md → Infra (verify).
-# Prefer Sync Streams; equivalent legacy Sync Rules are in .plans/powersync-spike.md.
+# Prefer Sync Streams; equivalent legacy Sync Rules were in the maintainers' local .plans/powersync-spike.md (not in clones).
 streams:
   user_data:
     auto_subscribe: true

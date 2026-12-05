@@ -1,5 +1,7 @@
 # Reckoner marketing and growth plan
 
+Audience: marketing/growth work only; agents can skip unless the task is growth.
+
 Reckoner is a consumer app for reusable, nestable processes: hobby workflows,
 pack-outs, setup routines, tune-ups, maintenance checks, and other repeatable
 real-world steps.

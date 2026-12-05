@@ -33,6 +33,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Docs reference existing paths
+        run: npm run docs:check
+
       - name: Unit tests
         run: npm test
 

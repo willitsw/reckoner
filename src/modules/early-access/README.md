@@ -1,5 +1,7 @@
 # Early-access waitlist (GROWTH-001)
 
+This directory holds only this README; there is no code here. The code lives in `app/early-access.tsx` (screen), `src/domain/early-access.ts` and `src/domain/growth-attribution.ts` (pure logic), `src/modules/analytics/growth-attribution.ts` (submit + attribution), `src/ports/early-access-signup.ts` with `src/adapters/http/` and `src/adapters/memory/` (adapters). Tests: `tests/early-access-signup.test.ts`, `tests/growth-attribution.test.ts`.
+
 Public landing route: `/early-access` (Expo Router web). Collects email, primary
 hobby, and the recurring checklist the visitor wants. Captures optional
 `source` / `utm_*` query params for METRICS-004 (`reckoner-8dw.4`).

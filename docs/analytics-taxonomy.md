@@ -5,9 +5,12 @@ early product and growth metrics. Implements METRICS-001 from
 [`growth-beads.md`](./growth-beads.md). Events answer the questions in
 [`marketing-plan.md#early-metrics`](./marketing-plan.md#early-metrics).
 
-This is documentation only. Instrumentation lands behind `AnalyticsPort`
-(METRICS-002 / reckoner-8dw.2). Do not send events to a vendor until that port
-and adapter exist.
+Instrumentation goes through `AnalyticsPort` (`src/ports/analytics.ts`) with
+memory, no-op, and console adapters in `src/adapters/memory/analytics.ts`
+(METRICS-002 / reckoner-8dw.2, closed). No vendor adapter exists yet; do not
+send events to a vendor until one is reviewed against
+[`analytics-privacy.md`](./analytics-privacy.md). Typed helpers:
+[`src/modules/analytics/README.md`](../src/modules/analytics/README.md).
 
 ## Privacy rules (hard)
 

@@ -1,4 +1,4 @@
-import type { GrowthAttributionStorage } from '@/src/adapters/local/growth-attribution';
+import type { GrowthAttributionStorage } from '@/src/ports/growth-attribution';
 
 const ANON_KEY = 'reckoner.anonymous-id';
 

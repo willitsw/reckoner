@@ -33,3 +33,7 @@ Primary workflows are pinned so re-runs are one tap away.
 | `launch-templates.ts` | Launch niche specs + `seedLaunchTemplates` |
 | `demo-library.ts` | Full DEV library + `seedDemoLibrary` |
 | `demo-credentials.ts` | Fixed local login for `seed:dev` |
+| `seed-demo-asset.ts` | `seedDemoAsset`: imports the GROWTH-003 seed through `ProcessRepository`, optional run replay |
+| `demo-asset/pack-camera-bag.seed.json` | Seed data for the demo asset (see [`docs/demo-asset.md`](../../docs/demo-asset.md)) |
+
+Tests: `tests/launch-templates.test.ts`, `tests/demo-library.test.ts`, `tests/demo-asset.test.ts`. The demo asset seed is used only by its test and docs; no app code or npm script calls it.

@@ -1,6 +1,6 @@
 # E2E harness
 
-Rules that differ from the root `AGENTS.md`.
+Rules that differ from the root `AGENTS.md`. Flow-by-flow notes and device setup: `e2e/README.md`. Feature-to-spec mapping: `docs/feature-map.md`.
 
 ## Scope
 

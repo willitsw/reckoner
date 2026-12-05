@@ -4,7 +4,7 @@ Consumer app for reusable, nestable **Processes** (hobby workflows first). iOS +
 
 **Product model:** each user has their own private collection of processes, like an Obsidian vault. There are no public process pages or public discovery. Direct sharing with specific people and collaboration on a single process or item are planned (design TBD).
 
-Product decisions live in `.plans/` (gitignored). Architecture rules: [`AGENTS.md`](./AGENTS.md).
+Architecture and working rules: [`AGENTS.md`](./AGENTS.md). Code map: [`docs/feature-map.md`](./docs/feature-map.md) and [`src/README.md`](./src/README.md). Work tracking and product decisions: Beads (`bd`). `.plans/` is a maintainers' local, uncommitted directory and is not present in clones.
 
 Design sketches (feasibility + open decisions, not implemented):
 
@@ -13,13 +13,14 @@ Design sketches (feasibility + open decisions, not implemented):
 Marketing and growth planning:
 
 - [`docs/marketing-plan.md`](./docs/marketing-plan.md)
-- [`docs/growth-beads.md`](./docs/growth-beads.md)
+- [`docs/growth-beads.md`](./docs/growth-beads.md) (historical; epic `reckoner-8dw` is closed)
 - [`docs/monetization.md`](./docs/monetization.md) — freemium model, payment stack, starting price
+- [`docs/import-from-url.md`](./docs/import-from-url.md) — URL → Process import sketch
 - Early-access landing: `/early-access` (waitlist capture) — [`src/modules/early-access/README.md`](./src/modules/early-access/README.md)
 
 ## Quick start
 
-Requires **Node 18.14+** (22 recommended). This repo has an `.nvmrc`:
+Use **Node 22** (pinned in `.nvmrc`, which CI also uses):
 
 ```bash
 nvm use
@@ -38,7 +39,7 @@ npm run test:db
 npm run test:e2e:web
 ```
 
-`npm test` covers the account port (name, delete, local wipe) through the memory adapters. It also runs on commit (`npm install` installs the hook). Profile isolation and `delete_own_account` are pgTAP tests in `supabase/tests/database/`; `npm run test:db` starts the local stack (Docker + Supabase CLI), applies migrations, and runs them.
+`npm test` runs the app tests in `tests/` against the memory/test adapters. It also runs on commit (`npm install` installs the hook). RLS, constraints, guard triggers, and `delete_own_account` are pgTAP tests in `supabase/tests/database/`; `npm run test:db` starts the local stack (Docker + Supabase CLI), applies migrations, and runs them. All check commands: [`docs/verification.md`](./docs/verification.md).
 
 E2E: Playwright drives Expo web (`npm run test:e2e:web`). Maestro covers native (`npm run test:e2e:maestro` — needs the Maestro CLI + simulator). Details in [`e2e/README.md`](./e2e/README.md).
 
@@ -47,23 +48,14 @@ On push and pull request to `main` / `master`, GitHub Actions runs typecheck, un
 If Metro crashes with `availableParallelism is not a function`, the process is on an old Node — run `node -v` in that same terminal and `nvm use` (or upgrade Node), then restart.
 ## Layout
 
-| Path | Purpose |
-|------|---------|
-| `app/` | Expo Router screens (thin) |
-| `src/domain/` | Pure types |
-| `src/ports/` | Interfaces |
-| `src/adapters/` | Memory / Expo / Supabase implementations |
-| `src/di/` | Composition root |
-| `src/modules/` | Feature helpers (e.g. session) |
-| `supabase/migrations/` | Postgres schema (RLS, includes, runs, media bucket) |
-| `e2e/` | Playwright (web) + Maestro (native) smoke harness |
+`app/` holds the Expo Router screens and `src/` the application code. Layer overview: [`src/README.md`](./src/README.md). Feature-level lookup: [`docs/feature-map.md`](./docs/feature-map.md). Postgres schema: `supabase/migrations/`. E2E: `e2e/`.
 
 ## Next work
 
-Execution queue is **Beads** (not this list). Product intent: [`.plans/v1-scope.md`](.plans/v1-scope.md) (gitignored). Agent rules + TDD: [`AGENTS.md`](./AGENTS.md).
+Execution queue is **Beads**, not this file. Agent rules and TDD: [`AGENTS.md`](./AGENTS.md).
 
 ```bash
 bd ready              # unblocked work
-bd show reckoner-jt4  # v1 MVP milestone
-bd show reckoner-c25  # definition images (active trial)
+bd show reckoner-jt4  # v1 MVP milestone (open)
+bd show reckoner-q7c  # open epic: agentic documentation audit
 ```

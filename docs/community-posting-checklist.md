@@ -1,5 +1,7 @@
 # Community posting checklist (GROWTH-005)
 
+Audience: marketing/growth work only; agents can skip unless the task is growth.
+
 Promote Reckoner without spamming communities. Every post leads with a useful
 workflow or question; Reckoner and early access come after. Use the drafts in
 [`community-posts/`](./community-posts/) and the nesting demo in
@@ -158,8 +160,8 @@ After each post (or weekly for a wedge), summarize into durable notes — feed
 | Signups / early-access clicks (via UTM) | Channel quality for `METRICS-004` / activation dashboard |
 | “Would pay / need sync / need share” | Product priority hints — file beads, don’t over-promise in-thread |
 
-Write a short **wedge weekly note** (can live in `.plans/` locally or a bead
-comment): which community, what resonated, what to change in copy or templates,
+Write a short **wedge weekly note** (can live in a bead comment or in the
+maintainers' local, uncommitted `.plans/`): which community, what resonated, what to change in copy or templates,
 whether to double down or pause that venue.
 
 ## Do not
