@@ -244,6 +244,12 @@ The core question:
 
 Double down on that group first.
 
+## Monetization
+
+Pricing, freemium gates, and payment stack (RevenueCat + Stripe) are documented
+in [`monetization.md`](./monetization.md). Do not invent paid tiers or checkout
+vendors in marketing copy until that doc changes.
+
 ## Recommended first move
 
 Launch with one focused message:
