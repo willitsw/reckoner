@@ -20,7 +20,7 @@ Pick the row for what you touched; run everything in that row. CI (`.github/work
 | `npm run typecheck` | Yes | ~6 s |
 | `npm run docs:check` | Yes | <1 s |
 | `npm test` | Yes | ~12 s. Needs `public/@powersync/` (made by `npm ci`/`prepare`; after `npm install --ignore-scripts` run `npm run powersync:web-assets`) |
-| `npm run test:e2e:web` | Unverified | Needs `npx playwright install --with-deps chromium` and network; CI does exactly that |
+| `npm run test:e2e:web` | Yes (after browser install) | One-time: `npx playwright install --with-deps chromium`. Then `npm run test:e2e:web`. CI does the same. |
 | `npm run test:db` | No | Needs Docker (absent on the base VM). Leave to CI |
 | `npm run test:e2e:maestro` | No | Needs Maestro CLI and an iOS simulator/device. Not run in CI either |
 
@@ -45,8 +45,8 @@ bd ready
 
 Do not edit the `bd` hook commands to guard against a missing binary: `bd setup <tool> --check` then reports the hooks as not installed and a re-run overwrites them.
 
-Memories (`bd memories`) live in the Dolt DB, not git, and are injected into every `bd prime`. Prune ones that name closed beads or old test counts.
+Memories (`bd memories`) live in the Dolt DB, not git, and are injected into every `bd prime`. Prune ones that name closed beads or old test counts: `npm run memories:check` (advisory; needs local `bd`).
 
 ## Commit and PR
 
-`.githooks/pre-commit` runs `npm run docs:check` then `npm test`. It is installed by copy (`scripts/install-git-hooks.sh`, via `npm install`), so re-run `npm install` after it changes. It is not used when `core.hooksPath` is set (as on cloud VMs). The PR template asks for the bead id and test coverage.
+`.githooks/pre-commit` runs `npm run docs:check` then `npm test`. `npm install` / `prepare` runs `scripts/install-git-hooks.sh`, which sets `core.hooksPath=.githooks` when unset so edits apply without a re-copy. If `core.hooksPath` is already set (some cloud VMs), it falls back to copying into `.git/hooks`. The PR template asks for the bead id and test coverage.

@@ -70,9 +70,10 @@ Non-port container fields: `activationLedger` (`src/modules/analytics/activation
 
 ## Orphans / leftovers (verified)
 
-- `src/dev/seed-demo-asset.ts` and `src/dev/demo-asset/`: referenced only by `tests/demo-asset.test.ts` and `docs/demo-asset.md`; no app or npm script uses them.
-- `src/domain/activation-dashboard.ts`: referenced only by `tests/activation-dashboard.test.ts` and docs (no app runtime use).
-- `src/adapters/memory/biometric.ts`, `src/adapters/memory/growth-attribution.ts`, `createMemoryEntitlement` in `src/adapters/memory/entitlement.ts`: tests only; not wired in DI.
+Intentional keep (do not delete without a product decision):
+- `src/dev/seed-demo-asset.ts` and `src/dev/demo-asset/`: manual capture helper + `tests/demo-asset.test.ts` / `docs/demo-asset.md`. No app/npm script calls them.
+- `src/domain/activation-dashboard.ts`: METRICS-005 report helpers; used by `tests/activation-dashboard.test.ts` and docs only (no app runtime).
+- `src/adapters/memory/biometric.ts`, `src/adapters/memory/growth-attribution.ts`, `createMemoryEntitlement` in `src/adapters/memory/entitlement.ts`: test doubles; not wired in DI (DI uses expo biometric, local growth-attribution, `createAlwaysFreeEntitlement`).
 - `src/modules/early-access/`: README only, no code (logic is under Early-access waitlist above).
-- Direct adapter imports outside DI (against the port rule): `src/modules/process/create-and-attach-include.ts` (memory no-op analytics default), `src/modules/analytics/anonymous-id.ts` (type import from `src/adapters/local/growth-attribution.ts`).
-- Expo template files are NOT orphaned: `components/Themed.tsx`, `components/useColorScheme.ts`, `components/useClientOnlyValue.ts`, `constants/Colors.ts` and `assets/fonts/SpaceMono-Regular.ttf` are all imported by screens.
+
+Expo template files are NOT orphaned: `components/Themed.tsx`, `components/useColorScheme.ts`, `components/useClientOnlyValue.ts`, `constants/Colors.ts` and `assets/fonts/SpaceMono-Regular.ttf` are all imported by screens.

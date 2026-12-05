@@ -1,16 +1,12 @@
 import type {
   GrowthAttributionPort,
   GrowthAttributionSnapshot,
+  GrowthAttributionStorage,
 } from '@/src/ports/growth-attribution';
 
-const STORAGE_KEY = 'reckoner.growth-attribution';
+export type { GrowthAttributionStorage };
 
-/** Narrow storage surface (injectable so Node tests never load AsyncStorage). */
-export type GrowthAttributionStorage = {
-  getItem: (key: string) => Promise<string | null>;
-  setItem: (key: string, value: string) => Promise<void>;
-  removeItem: (key: string) => Promise<void>;
-};
+const STORAGE_KEY = 'reckoner.growth-attribution';
 
 export type LocalGrowthAttributionOptions = {
   storage?: GrowthAttributionStorage;
