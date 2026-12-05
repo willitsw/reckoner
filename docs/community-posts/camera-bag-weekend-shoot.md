@@ -44,6 +44,5 @@ What would you add or correct for a typical weekend shoot? Missing items,
 order changes, and “I never pack that” notes are all useful.
 
 I’m building **Reckoner** — reusable hobby checklists with nestable routines
-like this. Import this pack-out:
-[/t/photography/camera-bag-pack-out](/t/photography/camera-bag-pack-out)
-· Early access: [/early-access](/early-access)
+like this. If you want early access, join here:
+[/early-access](/early-access)

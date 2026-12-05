@@ -82,10 +82,6 @@ run_completed ────────────────► Run-opened →
 run_started_again ────────────► Repeated-run usage
 ```
 
-Template events (`template_viewed`, `template_imported`) support growth
-content loops but are **not** required for the first weekly activation board.
-Join them later by `template_category` ≈ hobby wedge when useful.
-
 ## How to filter by hobby wedge / growth source
 
 ### In-repo helper

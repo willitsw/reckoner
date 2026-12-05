@@ -3,7 +3,6 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { createExpoBiometricAdapter } from '@/src/adapters/expo/biometric';
 import { createHttpEarlyAccessSignupAdapter } from '@/src/adapters/http/early-access-signup';
 import { createLocalGrowthAttributionStore } from '@/src/adapters/local/growth-attribution';
-import { createLocalPendingTemplateImportStore } from '@/src/adapters/local/pending-template-import';
 import { createMemoryAccountAdapter } from '@/src/adapters/memory/account';
 import {
   createConsoleAnalyticsAdapter,
@@ -14,11 +13,6 @@ import { createMemoryEarlyAccessSignupAdapter } from '@/src/adapters/memory/earl
 import { createAlwaysFreeEntitlement } from '@/src/adapters/memory/entitlement';
 import { createMemoryMediaUploadQueue } from '@/src/adapters/memory/media-upload-queue';
 import { createMemoryLibrary } from '@/src/adapters/memory/process-repository';
-import {
-  createMemorySharedTemplateAdapter,
-  type MemorySharedTemplateAdapter,
-} from '@/src/adapters/memory/shared-template';
-import { seedOfficialSharedTemplates } from '@/src/dev/official-shared-templates';
 import {
   createPowerSyncLibrary,
   createSupabasePowerSyncConnector,
@@ -38,7 +32,6 @@ import {
   createMemoryActivationLedger,
   type ActivationLedger,
 } from '@/src/modules/analytics/activation-ledger';
-import type { PendingTemplateImportStore } from '@/src/modules/shared-template/import-public-template';
 import type { AccountPort } from '@/src/ports/account';
 import type { AnalyticsPort } from '@/src/ports/analytics';
 import type { AuthPort } from '@/src/ports/auth';
@@ -50,7 +43,6 @@ import type { MediaRepository } from '@/src/ports/media-repository';
 import type { MediaUploadQueue } from '@/src/ports/media-upload-queue';
 import type { ProcessRepository } from '@/src/ports/process-repository';
 import type { RunRepository } from '@/src/ports/run-repository';
-import type { SharedTemplatePort } from '@/src/ports/shared-template';
 
 export type AppContainer = {
   auth: AuthPort;
@@ -79,16 +71,6 @@ export type AppContainer = {
    * Not durable across reinstalls; vendor adapters may replace this later.
    */
   activationLedger: ActivationLedger;
-  /**
-   * Public shared templates (GROWTH-007). Memory snapshots until a Supabase /
-   * seed adapter lands; never grants anon reads of live process rows.
-   */
-  sharedTemplate: SharedTemplatePort;
-  /**
-   * Opaque template_id handoff for signed-out import CTA → auth resume
-   * (reckoner-8dw.18). Device-local only; never stores checklist body.
-   */
-  pendingTemplateImport: PendingTemplateImportStore;
   /** True when Supabase env is present. */
   supabaseConfigured: boolean;
   /** True when PowerSync + Supabase env select the sync process/run adapters. */
@@ -176,28 +158,9 @@ export function getContainer(): AppContainer {
   // Device-local UTM/hobby handoff for METRICS-004 (joins to activation later).
   const growthAttribution: GrowthAttributionPort = createLocalGrowthAttributionStore();
 
-  // Public template snapshots (GROWTH-007). Memory until a Supabase adapter lands.
-  // Official launch niches are seeded offline so `/t/...` works without E2E.
-  const sharedTemplate: MemorySharedTemplateAdapter = createMemorySharedTemplateAdapter({
-    processes,
-  });
-  seedOfficialSharedTemplates(sharedTemplate);
-
-  // Signed-out CTA → early-access/auth → import resume (opaque id only).
-  const pendingTemplateImport = createLocalPendingTemplateImportStore();
-
   installE2EOnlineSeam({
     drain: () => mediaUploadQueue.drain(),
     listPending: () => mediaUploadQueue.listPending(),
-    seedSharedTemplate: (input) => sharedTemplate.seedPublished(input),
-    loadPendingTemplateImport: async () => {
-      const pending = await pendingTemplateImport.load();
-      if (!pending) return null;
-      return {
-        templateId: pending.templateId,
-        ...(pending.category ? { category: pending.category } : {}),
-      };
-    },
     listProcessTitles: async (ownerId) => {
       const list = await processes.listProcesses(ownerId);
       return list.map((process) => process.title);
@@ -217,8 +180,6 @@ export function getContainer(): AppContainer {
     analytics,
     growthAttribution,
     activationLedger: createMemoryActivationLedger(),
-    sharedTemplate,
-    pendingTemplateImport,
     supabaseConfigured: supabase !== null,
     powerSyncConfigured,
   };

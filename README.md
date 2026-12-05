@@ -2,6 +2,8 @@
 
 Consumer app for reusable, nestable **Processes** (hobby workflows first). iOS + web via Expo.
 
+**Product model:** each user has their own private collection of processes, like an Obsidian vault. There are no public process pages or public discovery. Direct sharing with specific people and collaboration on a single process or item are planned (design TBD).
+
 Product decisions live in `.plans/` (gitignored). Architecture rules: [`AGENTS.md`](./AGENTS.md).
 
 Marketing and growth planning:

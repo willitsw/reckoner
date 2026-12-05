@@ -9,13 +9,10 @@ rows** — not marketplace stubs.
 | Path | What it does | Who uses it |
 |------|----------------|-------------|
 | `seedLaunchTemplates` | Photography, cycling, 3D printing into a private library (GROWTH-004) | Future onboarding CTA; tests |
-| `seedOfficialSharedTemplates` | Same niches as **public** Reckoner snapshots (`/t/...`) | Memory DI + tests; SQL seed optional |
 | `seedDemoLibrary` | Launch niches + extra hobby samples | `__DEV__` "Load sample processes" |
 | `npm run seed:dev` | Auth demo user only (no processes) | Local Supabase login |
 
 **Not auto-seeded** for new production accounts (open question #26 / reckoner-gq3).
-Official **public** pages are GROWTH-007 (`reckoner-8dw.16`) — see
-`official-shared-templates.ts` and `supabase/seed/official_shared_templates.sql`.
 
 ## Launch templates (`launch-templates.ts`)
 
@@ -34,17 +31,5 @@ Primary workflows are pinned so re-runs are one tap away.
 |------|------|
 | `process-seed.ts` | Shared `ProcessSpec` → port seeding |
 | `launch-templates.ts` | Launch niche specs + `seedLaunchTemplates` |
-| `official-shared-templates.ts` | Official public slugs + `seedOfficialSharedTemplates` |
 | `demo-library.ts` | Full DEV library + `seedDemoLibrary` |
 | `demo-credentials.ts` | Fixed local login for `seed:dev` |
-
-## Official public slugs
-
-| Category | Slug | URL |
-|----------|------|-----|
-| photography | `camera-bag-pack-out` | `/t/photography/camera-bag-pack-out` |
-| cycling | `bike-tune-up` | `/t/cycling/bike-tune-up` |
-| 3d_printing | `printer-maintenance` | `/t/3d-printing/printer-maintenance` |
-
-Attribution: `Reckoner`. Memory adapter is seeded from DI; regenerate DB SQL with
-`npx tsx scripts/generate-official-shared-templates-sql.ts > supabase/seed/official_shared_templates.sql`.

@@ -17,9 +17,7 @@ export type AnalyticsEventName =
   | 'run_opened'
   | 'run_step_checked'
   | 'run_completed'
-  | 'run_started_again'
-  | 'template_viewed'
-  | 'template_imported';
+  | 'run_started_again';
 
 /** Opaque string properties only — no free-form user content. */
 export type AnalyticsProperties = Record<string, string | number | boolean | null>;
