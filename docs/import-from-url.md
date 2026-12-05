@@ -1,0 +1,369 @@
+# Import from a URL (web page → Process)
+
+Design sketch for "paste a link to a recipe, craft project, or instruction page
+and get a Process". **Feasibility and decisions only — no implementation.**
+
+Related:
+
+- Existing import path (public snapshots): [`template-sharing.md`](./template-sharing.md)
+- Events and privacy rules: [`analytics-taxonomy.md`](./analytics-taxonomy.md),
+  [`analytics-privacy.md`](./analytics-privacy.md)
+- Domain shape: [`src/domain/types.ts`](../src/domain/types.ts) (`Process`, `Step`, `MediaAsset`)
+- Architecture rules: [`AGENTS.md`](../AGENTS.md) (ports over vendors, offline is a product requirement)
+
+## Verdict
+
+**Realistic, but it is three features, not one.** The work splits cleanly and
+each part has a different risk profile:
+
+| Part | Difficulty | Why |
+| --- | --- | --- |
+| Parsing a *well-marked-up* recipe page into steps | Low | `schema.org/Recipe` JSON-LD is already a near-complete process definition. Ads and popups do not interfere: the markup lives in the HTML, not the rendered layout. |
+| Parsing an arbitrary craft / instruction page | Medium–high | No reliable markup. Needs content extraction plus (realistically) an LLM, with review-before-save UX and a cost model. |
+| Pulling relevant images | Medium | Candidate selection is tractable; the hard parts are **rights** and **where the bytes live** (offline is a product requirement, so hotlinking is not really an option). |
+
+The thing that makes this materially different from everything else in the repo
+is that **it requires server-side compute we do not have today**. That is the
+decision to make first; the parsing ladder below is comparatively ordinary work.
+
+Ads and popups — the stated worry — are mostly *not* the blocker. The real
+failure modes are bot protection, paywalls, and JS-only rendering, which no
+amount of cleverness in the parser fixes and which we should not try to defeat.
+
+## Goal
+
+A user pasting a link gets an **editable draft** process in their library:
+ordered steps, sensible headings, optional images, and a visible link back to
+the source. They review and edit before anything is saved. Partial extraction
+is the normal outcome, not an error state.
+
+Non-goal for v1: a one-tap "perfect import" with no review.
+
+## Core decision: extraction runs on a server, not on the device
+
+| Option | Viable? | Notes |
+| --- | --- | --- |
+| **Server-side fetch + extract, client calls it through a port** | **Yes (recommended)** | One place to fix site quirks, cache results, hold an LLM key, enforce quotas, and keep the user's IP off the publisher's logs. Matches "ports over vendors": feature code calls a port, the fetcher is an adapter at the edge. |
+| Fetch from the web app in the browser | No | CORS blocks reading cross-origin HTML. A proxy is a server, so this collapses into option 1. |
+| Fetch from the native app | Partly | Technically possible (no CORS), but ships extraction logic + any LLM key in the binary, can't cache across users, needs an app release to fix one site, and exposes the user's IP/UA to publishers. Fine only as a Tier 0/1 experiment. |
+
+**This repo has no server compute today** — Supabase (Postgres, Auth, Storage),
+PowerSync, and a dev-only Node script (`scripts/early-access-api.ts`). Adding
+URL import means adding a deployable service. Candidates:
+
+- **Supabase Edge Function** — closest to the existing stack, shares auth/JWT,
+  no new vendor. Deno runtime; HTML parsing and sanitizing libraries need to be
+  Deno-compatible.
+- **Small Node service** (the `early-access-api.ts` pattern, deployed) — widest
+  library choice (Readability, cheerio, Playwright later), but a new deploy
+  target, new secrets, new ops surface.
+
+Either way the app depends on a **port**, so the choice is swappable and does
+not leak into feature code.
+
+## Extraction ladder
+
+Try tiers in order, stop at the first that yields a usable draft, and record
+which tier produced the result (it drives both UX copy and metrics).
+
+| Tier | Method | Covers | Cost / risk |
+| --- | --- | --- | --- |
+| 0 | **User pastes the text** (no URL at all) | Everything, including app-only and paywalled sources | None. Should exist regardless — it is the honest fallback when a fetch fails. |
+| 1 | `schema.org` structured data: `Recipe`, `HowTo` (JSON-LD, plus microdata/RDFa) | Most mainstream recipe sites; some instruction pages | Cheap, deterministic, testable. Quirk-heavy (see below). |
+| 2 | Content extraction + DOM heuristics (Readability-style: strip nav/ads/related, then look for `<ol>`, numbered headings, "Step N" patterns) | Craft blogs, tutorials, many how-to posts | Brittle; needs a confidence signal so the UI can say "check these". |
+| 3 | LLM segmentation over cleaned text → steps/headings/notes | The long tail, badly structured prose, translations | Real per-import cost, non-deterministic, prompt-injection surface, needs review UX and quotas. |
+| 4 | Headless browser render before extraction | JS-only / SPA pages | Heavy infra (browser in the service). Defer until demand is proven. |
+
+### What the markup actually looks like in the wild
+
+Published samples are small and skewed toward English WordPress recipe sites,
+so treat these as **indicative, not authoritative** — we should measure our own
+target corpus before promising coverage:
+
+- One sample of 459 recipe pages across 24 sites found `Recipe` JSON-LD on 399
+  (~87%), with ~73% of pages sending a clean `HowToStep` list; ~15% of pages had
+  at least one JSON-LD block that `JSON.parse` rejects
+  ([Tiny Plates](https://www.tinyplates.dev/blog/recipe-schema-markup-in-the-wild)).
+- A second, smaller sample (60 `Recipe` nodes) found `recipeInstructions`
+  declared on all 60 but holding text on 56, with 46 using `HowToStep` lists, 6
+  a single text blob, 5 plain strings, and 2 an empty array
+  ([Lantad](https://lantad.co/blog/recipe-schema-5-of-60-nodes-declared-an-empty-field)).
+
+Known quirks any Tier 1 parser must survive (all observed in those samples):
+multiple JSON-LD blocks per page, `@graph` wrappers, invalid JSON, HTML inside
+step strings, section headings sent as steps, "Notes"/"Tips"/"Storage" marked up
+as cooking steps, one step split mid-sentence, duplicated steps, credits and
+nutrition text glued onto the last step, and step `name` containing a copy of
+the whole step text.
+
+**For craft pages, do not count on `HowTo` markup.** Google deprecated the
+HowTo rich result in September 2023
+([Search Central](https://developers.google.com/search/blog/2023/08/howto-faq-changes)),
+so the SEO incentive to publish it is gone. The type is still valid
+schema.org and plenty of older pages carry it, but new instruction content
+mostly will not. Craft pages land on Tier 2/3.
+
+## Mapping extracted content to the domain
+
+Current shape: `Process` (title, notes) + ordered `Step` rows
+(`kind: action | heading | note`, `optional`, `body`, `notes`, `url`,
+`childProcessId`) + `MediaAsset`. There is no quantity, duration, or
+ingredient concept.
+
+| Source | Target | Notes |
+| --- | --- | --- |
+| `Recipe.name` / `HowTo.name` / `og:title` / `<title>` | `Process.title` | Strip site-name suffixes ("… \| Serious Eats"). |
+| `description` | `Process.notes` (first line) | Keep short; the source link goes here too. |
+| `recipeInstructions` / `HowTo.step` | `Step` rows, `kind=action` | Split blobs on sentence/number boundaries; preserve order via fractional `position`. |
+| `HowToSection` / section headings | `Step` rows, `kind=heading` | Or nested child processes — see open decision D4. |
+| `recipeIngredient` / `HowToSupply` / `HowToTool` | **No natural home** | See below. |
+| `prepTime` / `cookTime` / `totalTime` | `Process.notes` or a heading step | No timer or duration field exists. Do not invent one here. |
+| `recipeYield` | `Process.notes` | Same. |
+| "Notes"/"Tips" blocks | `Step` rows, `kind=note` | Markup often mislabels these as steps; reclassify. |
+| Per-step source anchor | `Step.url` | `Step.url` already exists and `normalizeUrl` already enforces http(s). |
+| `Recipe.image`, `HowToStep.image`, `og:image` | `MediaAsset` | See images section. |
+| Source page URL, site name, author | Provenance | **No field for this today** — see open decision D3. |
+
+**Ingredients and supplies are the biggest impedance mismatch.** A recipe is
+"gather these 11 things, then do these 8 things", and the second half is the
+only half the model represents well. Options, in increasing order of cost:
+
+1. A `heading` step "Ingredients" followed by `action` steps (one per
+   ingredient) — checkable as a shopping/mise-en-place pass, no schema change.
+   Verbose but works today, and nests well: ingredients as a child process is
+   exactly the "reusable nested routine" pitch.
+2. Dump them into `Process.notes` as text — cheap, not checkable, loses the
+   best part of the feature.
+3. Add a first-class supplies concept to the domain — out of scope for an
+   import feature; would need its own product decision.
+
+Recommendation: **option 1**, with the ingredient list as a nested child
+process when it is long. It uses the existing nesting story rather than
+stretching the schema.
+
+## Images (the extra credit)
+
+### Picking candidates
+
+In priority order: `HowToStep.image` (already step-aligned — the ideal case),
+`Recipe.image` / `og:image` (cover), then inline `<img>` elements inside the
+extracted content region, paired to the nearest step by document position.
+
+Filters that remove most junk: drop images outside the extracted content
+region; drop below a minimum pixel/byte size; prefer the largest `srcset`
+candidate; reject known non-content patterns (tracking pixels, avatars, logos,
+badges, ad-network and CDN ad paths); dedupe by URL and by size; cap the total
+count per import.
+
+### Where the bytes live — a real decision
+
+| Option | Offline-safe | Rights posture | Verdict |
+| --- | --- | --- | --- |
+| **Hotlink** the publisher's URL | No | No copy made | Conflicts with "offline is a product requirement", leaks the user's IP to the publisher on every render, and breaks silently when URLs rotate. |
+| **Copy into our Storage** via `MediaRepository` | Yes | We are storing someone else's copyrighted image | Works with the existing media/upload-queue path, but needs the rights rules below. |
+
+If we copy, the existing media path mostly fits: `MediaRepository.attachImage`
++ `MediaUploadQueue`. The gap is that `storagePath` today expects a *local*
+path/data URI produced by on-device capture. A server-fetched image needs
+either (a) the device to download it and enter the normal capture path, or
+(b) a server-side write into the media bucket plus a synced `media_assets` row,
+which is a new path through RLS and the upload queue. **(a) is less new
+machinery** and keeps the device as the only writer.
+
+### Rights rules (proposed, pending the legal decision in D6)
+
+- Imported images stay **private to the importer's library**. They must never
+  flow into a published public template — v1 sharing already excludes media, so
+  this is consistent rather than a new rule.
+- Keep provenance (source page URL) on the asset or its caption.
+- Cap count and bytes per import; verify content-type by sniffing, not by
+  extension; set a size ceiling.
+
+## Pages that fight back
+
+| Obstacle | Effect on Tier 1 | Effect on Tier 2/3 | Policy |
+| --- | --- | --- | --- |
+| Ad slots, interstitials, newsletter popups, cookie banners | **None** — markup is in the HTML | Handled by content extraction | Not the real problem. |
+| Bot protection (Cloudflare/Akamai challenges, UA blocking) | Fatal (403) | Fatal | **Do not bypass.** Identify our fetcher honestly, respect 403/429, fall back to paste. |
+| Paywall / content not in the HTML | Fatal | Fatal | Fall back to paste; never attempt to defeat a paywall. |
+| JS-only rendering | Usually fatal | Fatal | Tier 4 only, and only if demand justifies it. |
+| Consent-gated EU pages | Usually fine | Often fatal | Fall back to paste. |
+| Listicle pages ("30 fall crafts") | Ambiguous — many `HowTo` nodes or none | Produces mush | Detect multiple candidates and ask the user which one, or decline. |
+| Video-first pages (YouTube, TikTok) | Description text only | Weak | Out of scope for v1; transcript import is a separate feature. |
+
+Also: honor `robots.txt` for our fetcher, send a descriptive User-Agent with a
+contact URL, rate-limit per host, cache per normalized URL, and never forward
+user cookies or auth.
+
+**Expectation setting matters more than the parser.** Recipe sites should work
+often; craft blogs sometimes; Pinterest and app-only sources never. The UI
+should say so plainly and offer paste, rather than failing opaquely.
+
+## Safety and abuse (server-side)
+
+Fetching a user-supplied URL from our infrastructure is an SSRF surface:
+
+- Block private/loopback/link-local ranges and cloud metadata endpoints — **after
+  DNS resolution**, and re-check on every redirect hop.
+- Cap redirects, response size, and total time; stream and abort over the cap.
+- Allowlist content types (`text/html`, `application/xhtml+xml`; images only for
+  the media fetch).
+- Sanitize extracted HTML before it ever reaches a render path.
+- Treat page text reaching Tier 3 as **untrusted input to the LLM** (a page can
+  contain "ignore previous instructions"). Constrain output to a schema, never
+  let extraction output trigger tool calls or writes directly.
+- Per-user rate limits and quotas; cache by normalized URL to collapse repeats.
+
+## UX: review before save
+
+```text
+Paste URL
+   │
+   ▼
+Extracting… (cancellable; honest about which tier is running)
+   │
+   ├─ Nothing usable ──► "We couldn't read that page" + paste-the-text fallback
+   │
+   └─ Draft ──► Review screen
+                 ├─ per-step edit / delete / merge / split / mark optional
+                 ├─ reclassify action ↔ heading ↔ note
+                 ├─ image picker (opt-in per image, cover selection)
+                 ├─ source attribution shown, not hidden
+                 └─ Save to library ──► ProcessRepository (normal editable rows)
+```
+
+Nothing is written to the library until the user saves. Low-confidence results
+should be visibly flagged, not silently smoothed over.
+
+**Offline**: import needs the network. Recommend blocking with a clear message
+in v1 rather than queueing the URL — the review step needs the user present
+anyway, so a queue adds an async surface without buying much.
+
+## Analytics
+
+The taxonomy's hard privacy rules bite here: **no user-typed URLs** (rule 2) and
+**no content-derived properties, including hashes** (rule 4). So import events
+can carry tier, outcome, and counts — but not the URL, and not the domain unless
+we add a short allowlist enum with `other`. That is open decision D7.
+
+Proposed events (all gate `account`, all properties opaque or enum):
+
+| Event | Properties |
+| --- | --- |
+| `url_import_started` | `surface=app` |
+| `url_import_extracted` | `extractor_tier` (`structured_data` \| `heuristic` \| `llm` \| `paste`), `outcome` (`ok` \| `partial` \| `failed`), `step_count`, `image_candidate_count`, `had_structured_data` |
+| `url_import_saved` | `process_id`, `step_count`, `image_count`, `extractor_tier` |
+
+Saving should also emit `process_created`, which means adding `url_import` to
+that event's `source` enum — a taxonomy change plus an `event_version` bump.
+
+## Architecture sketch (for implementers)
+
+Ports over vendors; composition at the boundary. Suggested port under
+`src/ports/` (name flexible), e.g. `WebImportPort`:
+
+- `extractFromUrl(url: string): Promise<ExtractedProcessDraft>`
+- `extractFromText(text: string): Promise<ExtractedProcessDraft>` (Tier 0)
+
+With a pure domain type:
+
+```ts
+type ExtractedProcessDraft = {
+  title: string;
+  notes: string;
+  sourceUrl: string | null;
+  sourceSiteName: string | null;
+  extractorTier: 'structured_data' | 'heuristic' | 'llm' | 'paste';
+  confidence: 'high' | 'medium' | 'low';
+  warnings: string[];              // user-facing, no stack traces
+  steps: ExtractedStep[];          // kind/body/notes/url/optional, flat with depth
+  imageCandidates: ExtractedImage[]; // url, width/height, stepIndex | null, isCoverHint
+};
+```
+
+Pieces:
+
+| Piece | Role |
+| --- | --- |
+| `src/domain/extracted-draft.ts` | Pure types + normalization/validation |
+| `src/modules/web-import/draft-from-structured-data.ts` | Pure JSON-LD/microdata → draft (the quirk-handling core; unit-testable) |
+| `src/modules/web-import/save-draft.ts` | Draft → library via `ProcessRepository` (mirrors `import-public-template.ts`), media via `MediaRepository` + queue |
+| `src/adapters/memory/web-import.ts` | Fixture adapter for tests/E2E (no network) |
+| `src/adapters/http/web-import.ts` | Calls the extraction service |
+| Extraction service | Fetch, sanitize, tier ladder, LLM call, caching, quotas |
+
+No LLM SDK in feature code — it lives behind the service boundary, exactly as
+analytics and storage vendors do.
+
+### Test coverage (when implementing)
+
+- **Fixture corpus**: committed trimmed HTML files per quirk (clean `HowToStep`
+  list, `HowToSection`, single blob, numbered string, notes-as-steps, duplicate
+  step, invalid JSON block, `@graph` wrapper, no markup at all). Pure mapper
+  tests assert the resulting draft. No live network in CI, ever.
+- **Port contract tests** shared by memory and HTTP adapters.
+- **Save path**: draft → editable owned processes; nested ingredient child when
+  the rule applies; media opt-in respected; nothing written on cancel.
+- **Safety**: SSRF guards (private IPs, redirect to private IP, oversized body,
+  wrong content type) tested at the service layer.
+- **Tier 3** is asserted on *shape* (schema-valid, step count in range, no HTML
+  leakage) against recorded responses — not on exact text.
+- **E2E**: Playwright against a local fixture server; paste fallback path.
+
+## Phasing
+
+| Phase | Scope |
+| --- | --- |
+| P0 | Paste-the-text import + draft review UI + save path. No server, no network. Proves the model mapping and the review UX. |
+| P1 | Extraction service + `WebImportPort` + Tier 1 structured data, text only. |
+| P2 | Images (candidate picking, opt-in, copy into Storage via the device path). |
+| P3 | Tier 2 heuristics, then Tier 3 LLM behind quotas/entitlement. |
+| P4 | Tier 4 headless rendering, only if demand justifies the infra. |
+
+P0 is worth doing on its own: it is useful, it is testable without any new
+infrastructure, and it de-risks every later phase.
+
+## Open decisions
+
+| # | Decision | Why it blocks | Recommendation |
+| --- | --- | --- | --- |
+| D1 | Where extraction runs: Supabase Edge Function vs a small Node service | Determines libraries, deploy, secrets, ops | Edge Function if Deno-compatible parsing suffices; Node service if we want Readability/Playwright later |
+| D2 | Do we accept an LLM dependency (and its per-import cost) at all? | Decides whether the craft/long-tail half of the feature exists | Yes, but behind Tier 1/2 and gated by quota |
+| D3 | Provenance storage: new `Process.sourceUrl` / `sourceSiteName` columns vs notes text | Schema migration + RLS + PowerSync schema vs lossy text | Add explicit columns — attribution should be structured, not prose |
+| D4 | Sections → heading steps vs nested child processes | Changes draft shape and the nesting story | Heading steps in P0/P1; nested children once there is a signal users want them |
+| D5 | Ingredients/supplies representation (option 1/2/3 above) | Determines whether recipes feel first-class | Option 1 (checkable steps, nested when long) |
+| D6 | Legal posture on importing third-party text and images | Gates images entirely, and gates any interaction with publishing | Private-only, attributed, never auto-publishable; get counsel input before any public surface |
+| D7 | Analytics: may import events carry an allowlisted source domain? | Taxonomy forbids user-typed URLs today | Ship without domain; revisit with an explicit allowlist if the metric proves necessary |
+| D8 | Quota / entitlement: is URL import free, metered, or paid? | Cost control for Tier 3 | Free with a low per-day cap in beta; revisit with `EntitlementPort` (meters are deliberately TBD) |
+| D9 | Failure UX: silent paste fallback vs an explicit "this site blocks us" message | Trust and support load | Explicit and honest |
+| D10 | Scope of the first corpus (which 20–30 sites must work) | Makes "does it work?" measurable instead of vibes | Pick from the launch wedges: photography, cycling, 3d_printing, plus 10 mainstream recipe sites |
+
+## Non-goals (v1)
+
+- Bypassing bot protection, paywalls, or consent walls
+- Video/transcript import (YouTube, TikTok)
+- Importing a whole site or a listicle as many processes at once
+- Re-fetching to keep an imported process in sync with its source
+- Publishing imported third-party content through the `/t/{category}/{slug}` loop
+- A new domain concept for ingredients, quantities, or timers
+
+## Proposed beads
+
+Not yet filed — D1, D2, and D6 should be settled first, since they decide
+whether phases P1–P3 exist at all.
+
+| Proposed | Work |
+| --- | --- |
+| Design decision bead | Resolve D1/D2/D6 and record the answers here |
+| P0.1 | `ExtractedProcessDraft` domain type + pure validation (TDD) |
+| P0.2 | Paste-text → draft mapper + fixture corpus |
+| P0.3 | Draft review UI + save via `ProcessRepository` (+ `testID`s, Playwright) |
+| P1.1 | `WebImportPort` + memory/fixture adapter |
+| P1.2 | Extraction service skeleton: fetch, SSRF guards, robots, caching |
+| P1.3 | Tier 1 structured-data extractor against the fixture corpus |
+| P1.4 | HTTP adapter + DI wiring + offline/error states |
+| P2.1 | Image candidate selection + opt-in picker |
+| P2.2 | Image copy into Storage through the device capture path |
+| P3.1 | Tier 2 heuristic extractor |
+| P3.2 | Tier 3 LLM extractor behind quota |
+| X.1 | Taxonomy update: `url_import_*` events + `process_created.source=url_import` |
