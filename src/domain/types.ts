@@ -1,6 +1,6 @@
 /**
  * Domain types — pure, no I/O.
- * Product noun: Process (provisional). See .plans/vocabulary.md
+ * Product noun: Process (provisional). Maintainers' local .plans/vocabulary.md (not in clones) has the vocabulary notes.
  * Table shape: supabase/migrations/init_data_model.sql
  */
 

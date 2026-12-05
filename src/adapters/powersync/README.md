@@ -25,6 +25,7 @@ Opening `@powersync/web` under Expo/Metro without custom workers throws `Failed 
 
 v1 is **last-write-wins** by client-set `updated_at` (ISO text). Domain helpers: `src/domain/lww.ts` (`decideLww`, `winsByUpdatedAt`). Equal timestamps keep local.
 
+- Scope: app-level LWW (`applyPulledProcess`) covers `processes` rows only. `steps` sync per row; a reorder is one `updateStep({ position })` per moved step (jitter in `src/domain/rank.ts`) and does not bump `processes.updated_at`. Uploads (`connector.ts`) are plain PostgREST upserts/patches with no app-level LWW. No automated cross-device step-merge test exists yet.
 - Live sync: PowerSync’s op clock merges rows; adapters always stamp `updated_at` on local writes.
 - App-level / tests: `applyPulledProcess` applies a fake or observed pull only when remote `updated_at` is strictly newer; repository reads then reflect that row.
 - **Updated-elsewhere toast:** deferred — process/run editors reload on focus only; no live row watch or toast surface yet. Suggested copy: `UPDATED_ELSEWHERE_NOTICE` in `src/domain/lww.ts`.

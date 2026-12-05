@@ -3,7 +3,7 @@
  *
  * PowerSync’s op clock is the protocol LWW token during live sync. Product code
  * and fake-pull tests use `updated_at` for apply decisions, library ordering,
- * and optional “updated elsewhere” detection (.plans/data-model.md, architecture).
+ * and optional “updated elsewhere” detection (maintainers' local .plans/, not in clones; see src/adapters/powersync/README.md).
  */
 
 /** Suggested toast copy when a pull replaces a row the user is editing (UI deferred). */

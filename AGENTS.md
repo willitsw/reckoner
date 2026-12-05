@@ -24,11 +24,11 @@ Start with `docs/feature-map.md` (feature -> routes, code, port, tests) and `src
 
 | Task | Read |
 |---|---|
-| New port / adapter | `src/README.md`, `src/di/container.ts`, `tests/container.test.ts` |
+| New port / adapter | `src/README.md`, `src/di/container.ts`, `tests/container.test.ts`; copy the contract pattern in `tests/contracts/` (shared memory + PowerSync tests). Order: domain type, port, contract test, memory adapter, DI + container test, then (if synced) migration + pgTAP, `schema.ts`, `sync-streams.yaml`, PowerSync adapter. Update `docs/feature-map.md` |
 | UI screen / route | `docs/feature-map.md` row, nearest `src/modules/*/README.md`, `e2e/AGENTS.md` |
-| DB migration / RLS | `supabase/migrations/`, `supabase/tests/database/`, `.agents/skills/supabase/SKILL.md` |
-| Sync / PowerSync | `src/adapters/powersync/README.md`, `src/domain/lww.ts` |
-| Analytics event | `docs/analytics-taxonomy.md`, `src/modules/analytics/README.md` |
+| DB migration / RLS | feature-map DB row (exact migration + pgTAP filenames), `supabase/migrations/`, `supabase/tests/database/`, `.agents/skills/supabase/SKILL.md`. Hand-written migrations via `supabase migration new`; CLI is pinned to 2.75.0, so newer commands in the skill (`db query`, `db advisors`) may not exist |
+| Sync / PowerSync | `src/adapters/powersync/README.md` (conflict policy), `src/domain/lww.ts`, `tests/lww-powersync.test.ts` |
+| Analytics event | `docs/analytics-taxonomy.md`, `src/modules/analytics/README.md` (idempotency patterns), `tests/activation-analytics.test.ts` |
 | E2E flow / testIDs | `e2e/AGENTS.md`, `e2e/README.md` |
 | Shared templates | `src/modules/shared-template/README.md`, `docs/template-sharing.md` |
 | Growth / marketing | `docs/marketing-plan.md`; skip all other `docs/` unless the task is growth |

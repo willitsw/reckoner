@@ -23,6 +23,8 @@ Typed helpers over `AnalyticsPort`: activation instrumentation (METRICS-003) and
 
 ## Gotchas
 
+Idempotency: fire events from use-case helpers on a successful user action, never from render/focus. Patterns: early returns in `activation.ts`; session `importLedger` in `src/modules/shared-template/import-public-template.ts`. Call-site example: `createProcessWithAnalytics` in `app/(tabs)/index.tsx`.
+
 Offline behavior (METRICS-003):
 
 **Choice: drop intentionally** until a vendor adapter exists.
