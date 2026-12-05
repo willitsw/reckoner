@@ -83,4 +83,4 @@ Tick locally after a signed-in run (this repo does not assert live dashboard sta
 - [ ] Publication includes: `profiles`, `processes`, `steps`, `media_assets`, `runs`, `run_checks`
 - [ ] Signed-in app connects without `Sign in before connecting PowerSync.`
 
-Contract tests use `@powersync/node` + a temp SQLite file (no cloud). LWW behavioral tests: `tests/lww-powersync.test.ts`.
+Contract tests use `@powersync/node` + a temp SQLite file (no cloud). LWW behavioral tests: `tests/lww-powersync.test.ts` (includes step-reorder vs process-row LWW and a simulated remote step pull).
