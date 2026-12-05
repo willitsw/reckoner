@@ -6,7 +6,7 @@ Consumer app for reusable, nestable **Processes** (hobby workflows first). iOS +
 
 Product decisions live in `.plans/` (gitignored). Architecture rules: [`AGENTS.md`](./AGENTS.md).
 
-Design sketches (feasibility + open decisions, not implemented):
+Design sketches (decisions settled; not implemented):
 
 - [`docs/import-from-url.md`](./docs/import-from-url.md) — paste a recipe/craft/instructions link, get a Process
 

@@ -86,6 +86,7 @@ Round App Store numbers are intentional; easy to A/B later.
 ## Related
 
 - Positioning and launch: [`marketing-plan.md`](./marketing-plan.md)
-- Template sharing (no paid marketplace at launch): [`template-sharing.md`](./template-sharing.md)
+- Private collection model (no public processes): [`README.md`](../README.md);
+  URL import meters: [`import-from-url.md`](./import-from-url.md) (D8)
 - Domain `Plan` type and account profile: `src/domain/types.ts`,
   `supabase/migrations/`
