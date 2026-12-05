@@ -1,15 +1,18 @@
 # Import from a URL (web page → Process)
 
 Design sketch for "paste a link to a recipe, craft project, or instruction page
-and get a Process". **Feasibility and decisions only — no implementation.**
+and get a Process". Product decisions below are **settled** (see
+[Decisions](#decisions)); implementation has not started.
 
 Related:
 
-- Product model: private collection only (no public snapshot import path; public templates were removed).
+- Product model: private collection only ([`README.md`](../README.md)); public
+  process pages removed (PR #53 / GROWTH-007 cancelled)
 - Events and privacy rules: [`analytics-taxonomy.md`](./analytics-taxonomy.md),
   [`analytics-privacy.md`](./analytics-privacy.md)
 - Domain shape: [`src/domain/types.ts`](../src/domain/types.ts) (`Process`, `Step`, `MediaAsset`)
 - Architecture rules: [`AGENTS.md`](../AGENTS.md) (ports over vendors, offline is a product requirement)
+- Monetization / meters: [`monetization.md`](./monetization.md)
 
 ## Verdict
 
@@ -23,8 +26,8 @@ each part has a different risk profile:
 | Pulling relevant images | Medium | Candidate selection is tractable; the hard parts are **rights** and **where the bytes live** (offline is a product requirement, so hotlinking is not really an option). |
 
 The thing that makes this materially different from everything else in the repo
-is that **it requires server-side compute we do not have today**. That is the
-decision to make first; the parsing ladder below is comparatively ordinary work.
+is that **it requires server-side compute we do not have today**. Settled: start
+on a **Supabase Edge Function**, swappable later via the port.
 
 Ads and popups — the stated worry — are mostly *not* the blocker. The real
 failure modes are bot protection, paywalls, and JS-only rendering, which no
@@ -43,23 +46,20 @@ Non-goal for v1: a one-tap "perfect import" with no review.
 
 | Option | Viable? | Notes |
 | --- | --- | --- |
-| **Server-side fetch + extract, client calls it through a port** | **Yes (recommended)** | One place to fix site quirks, cache results, hold an LLM key, enforce quotas, and keep the user's IP off the publisher's logs. Matches "ports over vendors": feature code calls a port, the fetcher is an adapter at the edge. |
+| **Server-side fetch + extract, client calls it through a port** | **Yes (settled)** | One place to fix site quirks, cache results, hold an LLM key, enforce quotas, and keep the user's IP off the publisher's logs. Matches "ports over vendors": feature code calls a port, the fetcher is an adapter at the edge. |
 | Fetch from the web app in the browser | No | CORS blocks reading cross-origin HTML. A proxy is a server, so this collapses into option 1. |
 | Fetch from the native app | Partly | Technically possible (no CORS), but ships extraction logic + any LLM key in the binary, can't cache across users, needs an app release to fix one site, and exposes the user's IP/UA to publishers. Fine only as a Tier 0/1 experiment. |
 
 **This repo has no server compute today** — Supabase (Postgres, Auth, Storage),
 PowerSync, and a dev-only Node script (`scripts/early-access-api.ts`). Adding
-URL import means adding a deployable service. Candidates:
+URL import means adding a deployable service.
 
-- **Supabase Edge Function** — closest to the existing stack, shares auth/JWT,
-  no new vendor. Deno runtime; HTML parsing and sanitizing libraries need to be
-  Deno-compatible.
-- **Small Node service** (the `early-access-api.ts` pattern, deployed) — widest
-  library choice (Readability, cheerio, Playwright later), but a new deploy
-  target, new secrets, new ops surface.
-
-Either way the app depends on a **port**, so the choice is swappable and does
-not leak into feature code.
+**Settled (D1):** start with a **Supabase Edge Function** (closest to the
+existing stack, shares auth/JWT, no new vendor). Deno runtime means HTML
+parsing/sanitizing libraries must be Deno-compatible. A small Node service
+(the `early-access-api.ts` pattern) remains the fallback if Edge limits force
+it — Readability, cheerio, or Playwright later. The app depends on a **port**,
+so the runtime choice is swappable and does not leak into feature code.
 
 ## Extraction ladder
 
@@ -71,7 +71,7 @@ which tier produced the result (it drives both UX copy and metrics).
 | 0 | **User pastes the text** (no URL at all) | Everything, including app-only and paywalled sources | None. Should exist regardless — it is the honest fallback when a fetch fails. |
 | 1 | `schema.org` structured data: `Recipe`, `HowTo` (JSON-LD, plus microdata/RDFa) | Most mainstream recipe sites; some instruction pages | Cheap, deterministic, testable. Quirk-heavy (see below). |
 | 2 | Content extraction + DOM heuristics (Readability-style: strip nav/ads/related, then look for `<ol>`, numbered headings, "Step N" patterns) | Craft blogs, tutorials, many how-to posts | Brittle; needs a confidence signal so the UI can say "check these". |
-| 3 | LLM segmentation over cleaned text → steps/headings/notes | The long tail, badly structured prose, translations | Real per-import cost, non-deterministic, prompt-injection surface, needs review UX and quotas. |
+| 3 | LLM segmentation over cleaned text → steps/headings/notes | The long tail, badly structured prose, translations | **In scope (D2).** Real per-import cost is immaterial at beta (see [Cost model](#cost-model)); non-deterministic, prompt-injection surface, needs review UX and quotas. |
 | 4 | Headless browser render before extraction | JS-only / SPA pages | Heavy infra (browser in the service). Defer until demand is proven. |
 
 ### What the markup actually looks like in the wild
@@ -115,31 +115,23 @@ ingredient concept.
 | `Recipe.name` / `HowTo.name` / `og:title` / `<title>` | `Process.title` | Strip site-name suffixes ("… \| Serious Eats"). |
 | `description` | `Process.notes` (first line) | Keep short; the source link goes here too. |
 | `recipeInstructions` / `HowTo.step` | `Step` rows, `kind=action` | Split blobs on sentence/number boundaries; preserve order via fractional `position`. |
-| `HowToSection` / section headings | `Step` rows, `kind=heading` | Or nested child processes — see open decision D4. |
-| `recipeIngredient` / `HowToSupply` / `HowToTool` | **No natural home** | See below. |
+| `HowToSection` / section headings | `Step` rows, `kind=heading` | **Settled (D4):** headings for now; nested children later only if users ask. |
+| `recipeIngredient` / `HowToSupply` / `HowToTool` | Checkable `action` steps under a heading | **Settled (D5):** see below. |
 | `prepTime` / `cookTime` / `totalTime` | `Process.notes` or a heading step | No timer or duration field exists. Do not invent one here. |
 | `recipeYield` | `Process.notes` | Same. |
 | "Notes"/"Tips" blocks | `Step` rows, `kind=note` | Markup often mislabels these as steps; reclassify. |
 | Per-step source anchor | `Step.url` | `Step.url` already exists and `normalizeUrl` already enforces http(s). |
-| `Recipe.image`, `HowToStep.image`, `og:image` | `MediaAsset` | See images section. |
-| Source page URL, site name, author | Provenance | **No field for this today** — see open decision D3. |
+| `Recipe.image`, `HowToStep.image`, `og:image` | `MediaAsset` | Device fetches; see images section. |
+| Source page URL, site name, author | `Process.sourceUrl` / `sourceSiteName` (new) | **Settled (D3):** explicit columns, not prose in notes. |
 
-**Ingredients and supplies are the biggest impedance mismatch.** A recipe is
-"gather these 11 things, then do these 8 things", and the second half is the
-only half the model represents well. Options, in increasing order of cost:
+**Ingredients and supplies** have no natural home in the current model. A
+recipe is "gather these 11 things, then do these 8 things", and the second half
+is the only half the model represented well.
 
-1. A `heading` step "Ingredients" followed by `action` steps (one per
-   ingredient) — checkable as a shopping/mise-en-place pass, no schema change.
-   Verbose but works today, and nests well: ingredients as a child process is
-   exactly the "reusable nested routine" pitch.
-2. Dump them into `Process.notes` as text — cheap, not checkable, loses the
-   best part of the feature.
-3. Add a first-class supplies concept to the domain — out of scope for an
-   import feature; would need its own product decision.
-
-Recommendation: **option 1**, with the ingredient list as a nested child
-process when it is long. It uses the existing nesting story rather than
-stretching the schema.
+**Settled (D5):** a `heading` step ("Ingredients" / "Supplies" / "Tools")
+followed by one `action` step per item — checkable as a shopping/mise-en-place
+pass, no schema change. Nest the list as a child process when it is long. Do
+not dump into notes, and do not invent a first-class supplies concept here.
 
 ## Images (the extra credit)
 
@@ -155,45 +147,47 @@ candidate; reject known non-content patterns (tracking pixels, avatars, logos,
 badges, ad-network and CDN ad paths); dedupe by URL and by size; cap the total
 count per import.
 
-### Where the bytes live — a real decision
+### Where the bytes live — settled
 
 | Option | Offline-safe | Rights posture | Verdict |
 | --- | --- | --- | --- |
-| **Hotlink** the publisher's URL | No | No copy made | Conflicts with "offline is a product requirement", leaks the user's IP to the publisher on every render, and breaks silently when URLs rotate. |
-| **Copy into our Storage** via `MediaRepository` | Yes | We are storing someone else's copyrighted image | Works with the existing media/upload-queue path, but needs the rights rules below. |
+| Hotlink the publisher's URL | No | No copy made | Rejected: conflicts with offline, leaks IP, breaks on URL rotation. |
+| Server fetches and writes to our bucket | Yes | We made the copy | Rejected for now (weaker posture; more new machinery). |
+| **Device fetches candidate URLs and uploads through the normal capture path** | Yes | User-initiated copy | **Settled (D6).** Matches `storagePath` expecting a local file; uses `MediaRepository.attachImage` + `MediaUploadQueue`. |
 
-If we copy, the existing media path mostly fits: `MediaRepository.attachImage`
-+ `MediaUploadQueue`. The gap is that `storagePath` today expects a *local*
-path/data URI produced by on-device capture. A server-fetched image needs
-either (a) the device to download it and enter the normal capture path, or
-(b) a server-side write into the media bucket plus a synced `media_assets` row,
-which is a new path through RLS and the upload queue. **(a) is less new
-machinery** and keeps the device as the only writer.
+Flow: the extraction service returns image **candidate URLs** (not bytes). After
+the user opts in on the review screen, the device downloads each chosen image
+and enters the existing capture/upload path. The server never writes imported
+image bytes to Storage.
 
-### Rights rules (proposed, pending the legal decision in D6)
+### Rights rules (settled — D6)
 
-- Imported images stay **private to the importer's library**. They must never
-  flow into a published public template — v1 sharing already excludes media, so
-  this is consistent rather than a new rule.
-- Keep provenance (source page URL) on the asset or its caption.
+- Processes and imported media stay **private** to the importer (named-person
+  sharing later; never world-readable). Public process pages are already
+  removed (PR #53).
+- Keep provenance (source page URL) on the process (`sourceUrl` / `sourceSiteName`)
+  and on the media asset or its caption.
 - Cap count and bytes per import; verify content-type by sniffing, not by
   extension; set a size ceiling.
+- Residual risk is **site terms of service** (privacy does not cure ToS). Worth
+  a short counsel conversation before launch; not a blocker on the posture
+  itself. (Not legal advice.)
 
-## If sharing is never public
+## Private-only posture (settled — D6 / D12)
 
-A variant worth costing explicitly: processes are **always private or shared
-with named people**, never world-readable, and media lives only in the existing
-private bucket. (Not legal advice — this records the engineering consequences
-and what still needs counsel input.)
+Processes are **always private** (or later shared with named people), never
+world-readable. Media lives only in the existing private bucket. The public
+`/t/{category}/{slug}` template loop is **dead** — removed in PR #53;
+GROWTH-007 cancelled. Direct sharing / collaboration is planned separately
+(design TBD in README).
 
-This genuinely narrows the exposure. It takes public display and distribution
-off the table, removes the traffic-diversion harm that publishers actually
-object to in recipe aggregators, and removes the realistic discovery path
-(nobody finds their photo on a site that has no pages). It also makes "the user
-made this copy, we stored it at their direction" an available framing — but
-only if the architecture backs that up.
+This narrows exposure: no public display/distribution, no traffic-diversion
+harm for publishers, no realistic discovery path for imported photos. The
+framing "the user made this copy, we stored it at their direction" holds only
+if the architecture keeps the device as the image writer and never shares
+derived copies across users.
 
-What it does **not** change:
+What privacy does **not** cure:
 
 | Still open | Why privacy does not cure it |
 | --- | --- |
@@ -202,53 +196,32 @@ What it does **not** change:
 | robots.txt / bot-protection posture | Unchanged. Still no bypass. |
 | Instruction text | A bare ingredient list is facts, but descriptive step text and headnotes can carry protectable expression. Private copying makes this unlikely to surface, not lawful by definition. |
 
-### Who makes the copy is the lever
-
-| Variant | Posture |
-| --- | --- |
-| Server fetches the image and writes it to our bucket | Weakest: we made the copy. |
-| **Server returns image URLs; the device fetches and uploads through the normal capture path** | **Best available**: the copy is user-initiated and user-stored. Also the simpler engineering path, since `storagePath` already expects a local file. |
-| Store no bytes; keep the source URL and let users attach their own photos | Clearest, weakest product. |
-
 ### Invariants that preserve the posture
 
-These are easy to break by accident later:
+Easy to break by accident later:
 
-- **No cross-user dedupe or shared cache of imported content.** Hashing bytes
-  to store one copy for many users converts N user copies into one service copy
-  served to many — exactly the fact pattern the framing above depends on
-  avoiding. Caching must be per-user or short-lived retry only (this corrects
-  the "cache by normalized URL" line under [Safety](#safety-and-abuse-server-side)).
+- **No cross-user dedupe or shared cache of imported content (D11).** Hashing
+  bytes to store one copy for many users converts N user copies into one
+  service copy served to many. Caching is **per-user**, or short-lived retry
+  only.
 - **"Private" must mean authenticated, not unguessable.** Unlisted links get
-  posted, indexed, and scraped, so they are functionally public. Sharing with
-  named people has to be an authenticated grant with short-TTL signed URLs, not
-  permanent object URLs.
+  posted, indexed, and scraped. Named sharing (when built) uses authenticated
+  grants and short-TTL signed URLs, not permanent object URLs.
 - **No public read path for imported media, ever.** Already structurally true:
   the `media` bucket is created with `public = false`, objects live under
   `{owner_id}/{id}`, and RLS matches the first path segment to `auth.uid()`
   (`supabase/migrations/20260912122618_init_data_model.sql`). The
   collaborator-policy comment there anticipates named sharing without moving
-  files, so this costs nothing new.
+  files.
 
-### Still needed even in a fully private product
+### Still needed when named sharing ships
 
-- If users can share with other users, we host material at their direction, so
-  DMCA §512(c) safe harbor becomes worth having: designate an agent with the
-  Copyright Office, publish the contact in-product, and **renew every three
-  years or the designation expires**
+- DMCA §512(c) safe harbor: designate an agent with the Copyright Office,
+  publish the contact in-product, and **renew every three years or the
+  designation expires**
   ([37 CFR 201.38](https://www.ecfr.gov/current/title-37/chapter-II/subchapter-A/part-201/section-201.38)).
 - A takedown path plus per-asset provenance, so a publisher's request can be
-  honored quickly instead of argued about.
-
-### The cost is growth, not engineering
-
-Going fully private removes the acquisition loop the repo is currently built
-around: `/t/{category}/{slug}`, the community posts, search-friendly pages, and
-the `template_viewed` / `template_imported` funnel. A middle path keeps public
-pages for **Reckoner-authored or user-authored-from-scratch** processes while
-barring URL-imported ones from publishing — one flag set at import, checked at
-publish. That keeps both the loop and the clean import posture, at the cost of
-an invariant to enforce (D12).
+  honored quickly.
 
 ## Pages that fight back
 
@@ -263,12 +236,13 @@ an invariant to enforce (D12).
 | Video-first pages (YouTube, TikTok) | Description text only | Weak | Out of scope for v1; transcript import is a separate feature. |
 
 Also: honor `robots.txt` for our fetcher, send a descriptive User-Agent with a
-contact URL, rate-limit per host, cache per normalized URL, and never forward
-user cookies or auth.
+contact URL, rate-limit per host, cache **per user** by normalized URL (D11),
+and never forward user cookies or auth.
 
 **Expectation setting matters more than the parser.** Recipe sites should work
 often; craft blogs sometimes; Pinterest and app-only sources never. The UI
-should say so plainly and offer paste, rather than failing opaquely.
+should say so plainly (**D9:** explicit "this site blocks us" / "we couldn't
+read that page") and offer paste, rather than failing opaquely.
 
 ## Safety and abuse (server-side)
 
@@ -283,9 +257,10 @@ Fetching a user-supplied URL from our infrastructure is an SSRF surface:
 - Treat page text reaching Tier 3 as **untrusted input to the LLM** (a page can
   contain "ignore previous instructions"). Constrain output to a schema, never
   let extraction output trigger tool calls or writes directly.
-- Per-user rate limits and quotas. Cache by normalized URL to collapse
-  repeats — but **per user**, not globally, if the private-only posture below
-  is adopted (D11).
+- Per-user rate limits and quotas (**D8:** free with a generous per-day cap plus
+  a global monthly budget circuit breaker that degrades to Tiers 1–2 + paste).
+  Cache by normalized URL **per user** only (D11) — short-lived retry caching
+  is fine; no cross-user shared derived copy.
 
 ## Cost model
 
@@ -338,8 +313,8 @@ control rather than a monetization device.
 ### Costs that will exceed the token spend
 
 - **The service itself.** An always-on container has a fixed monthly floor that
-  dwarfs token spend at beta volume; per-invocation Edge Functions do not. This
-  is a real input to D1.
+  dwarfs token spend at beta volume; per-invocation Edge Functions do not —
+  another reason D1 starts on Edge.
 - **Tier 4 headless rendering** — seconds of CPU and hundreds of MB of RAM per
   page, plausibly 10–100x the token cost per page, and it drives instance
   sizing. Another reason to defer it.
@@ -351,24 +326,23 @@ control rather than a monetization device.
 
 1. Clean before sending (≈100x).
 2. Keep the tier ladder strict — never call the LLM when Tier 1 succeeded.
-3. Cheap model by default; escalate only on low confidence, and measure whether
-   escalation actually raises the save rate before keeping it.
+3. **Cheap model class by default (D13)**; escalate only on low confidence, and
+   measure whether escalation actually raises the save rate before keeping it.
 4. Hard caps on input truncation and `max_tokens` (per-call ceiling).
 5. Per-user daily quota **and** a global monthly budget with a circuit breaker
-   that degrades to Tiers 1–2 plus paste instead of failing.
+   that degrades to Tiers 1–2 plus paste instead of failing (D8).
 6. Prompt caching for the system prompt/schema (cached input ~10x cheaper).
 7. Batch APIs are 50% off but asynchronous, so they do not fit an interactive
    import.
 
 ### The caching tradeoff, quantified
 
-A **global** cache of extraction results is the obvious cost lever, since
-popular recipes get imported repeatedly — but it is exactly what D11 says to
-avoid, because one shared derived copy served to many users undercuts the
-"user made the copy" posture. The saving it buys is 20–40% of a bill measured
-in single-digit dollars per month. **At this scale the legally cleaner choice
-is also affordable**, so keep the cache per-user and revisit only if Tier 3
-volume ever becomes a real line item.
+A **global** cache of extraction results would be the obvious cost lever, since
+popular recipes get imported repeatedly — but **D11 forbids it**: one shared
+derived copy served to many users undercuts the "user made the copy" posture.
+The saving it would buy is 20–40% of a bill measured in single-digit dollars
+per month. **At this scale the legally cleaner choice is also affordable**;
+revisit only if Tier 3 volume ever becomes a real line item.
 
 ### Instrumentation
 
@@ -391,7 +365,7 @@ Paste URL
    ▼
 Extracting… (cancellable; honest about which tier is running)
    │
-   ├─ Nothing usable ──► "We couldn't read that page" + paste-the-text fallback
+   ├─ Nothing usable ──► Explicit failure copy (D9) + paste-the-text fallback
    │
    └─ Draft ──► Review screen
                  ├─ per-step edit / delete / merge / split / mark optional
@@ -411,9 +385,11 @@ anyway, so a queue adds an async surface without buying much.
 ## Analytics
 
 The taxonomy's hard privacy rules bite here: **no user-typed URLs** (rule 2) and
-**no content-derived properties, including hashes** (rule 4). So import events
-can carry tier, outcome, and counts — but not the URL, and not the domain unless
-we add a short allowlist enum with `other`. That is open decision D7.
+**no content-derived properties, including hashes** (rule 4).
+
+**Settled (D7):** import events carry tier, outcome, and counts — **not** the
+URL and **not** a source domain. Revisit with an explicit allowlist only if a
+metric later proves it necessary.
 
 Proposed events (all gate `account`, all properties opaque or enum):
 
@@ -486,29 +462,32 @@ analytics and storage vendors do.
 | P0 | Paste-the-text import + draft review UI + save path. No server, no network. Proves the model mapping and the review UX. |
 | P1 | Extraction service + `WebImportPort` + Tier 1 structured data, text only. |
 | P2 | Images (candidate picking, opt-in, copy into Storage via the device path). |
-| P3 | Tier 2 heuristics, then Tier 3 LLM behind quotas/entitlement. |
+| P3 | Tier 2 heuristics, then Tier 3 LLM (cheap model class) behind quotas. |
 | P4 | Tier 4 headless rendering, only if demand justifies the infra. |
 
 P0 is worth doing on its own: it is useful, it is testable without any new
-infrastructure, and it de-risks every later phase.
+infrastructure, and it de-risks every later phase. Product decisions below no
+longer block starting P0.
 
-## Open decisions
+## Decisions
 
-| # | Decision | Why it blocks | Recommendation |
-| --- | --- | --- | --- |
-| D1 | Where extraction runs: Supabase Edge Function vs a small Node service | Determines libraries, deploy, secrets, ops | Edge Function if Deno-compatible parsing suffices; Node service if we want Readability/Playwright later |
-| D2 | Do we accept an LLM dependency (and its per-import cost) at all? | Decides whether the craft/long-tail half of the feature exists | Yes, behind Tier 1/2 and gated by quota. Cheap-model-class spend is immaterial at beta volume (see [Cost model](#cost-model)); the dependency to weigh is vendor risk and quality, not price |
-| D3 | Provenance storage: new `Process.sourceUrl` / `sourceSiteName` columns vs notes text | Schema migration + RLS + PowerSync schema vs lossy text | Add explicit columns — attribution should be structured, not prose |
-| D4 | Sections → heading steps vs nested child processes | Changes draft shape and the nesting story | Heading steps in P0/P1; nested children once there is a signal users want them |
-| D5 | Ingredients/supplies representation (option 1/2/3 above) | Determines whether recipes feel first-class | Option 1 (checkable steps, nested when long) |
-| D6 | Legal posture on importing third-party text and images | Gates images entirely, and gates any interaction with publishing | Private-only, attributed, never auto-publishable, **and let the device fetch the bytes** (see [If sharing is never public](#if-sharing-is-never-public)). Residual risk is site terms of service, which privacy does not cure — worth a short counsel conversation before launch |
-| D7 | Analytics: may import events carry an allowlisted source domain? | Taxonomy forbids user-typed URLs today | Ship without domain; revisit with an explicit allowlist if the metric proves necessary |
-| D8 | Quota / entitlement: is URL import free, metered, or paid? | Cost control for Tier 3 — and the first feature that forces a meter, since `EntitlementPort` deliberately has none | Free with a generous per-day cap plus a global budget breaker. The cap exists to bound abuse, not to monetize: organic usage costs cents |
-| D13 | Which model class, and does escalation-on-low-confidence earn its 10–80x price step? | Largest single swing in per-import cost | Start cheap-class, measure save rate, escalate only if the data justifies it |
-| D9 | Failure UX: silent paste fallback vs an explicit "this site blocks us" message | Trust and support load | Explicit and honest |
-| D10 | Scope of the first corpus (which 20–30 sites must work) | Makes "does it work?" measurable instead of vibes | Pick from the launch wedges: photography, cycling, 3d_printing, plus 10 mainstream recipe sites |
-| D11 | Is the extraction/media cache per-user or shared across users? | A shared cache undercuts the "user made the copy" posture; a per-user cache costs more fetches | Per-user, with short-lived retry caching only |
-| D12 | Does the public `/t/{category}/{slug}` loop survive, and are imported processes barred from publishing? | Couples the legal posture to the entire growth plan | Keep the loop for authored content; set a flag at import and block publish for imported processes |
+Settled 2026-12-05. Implementation beads may treat these as given.
+
+| # | Decision | Answer |
+| --- | --- | --- |
+| D1 | Where extraction runs | **Supabase Edge Function first**; may move to a Node service later. Port keeps the choice swappable. |
+| D2 | LLM dependency | **Yes** — Tier 3 in scope, behind Tiers 1–2 and quotas. Cost is not the blocker; vendor/quality risk is. |
+| D3 | Provenance storage | **New columns** `Process.sourceUrl` / `sourceSiteName` (schema + PowerSync). |
+| D4 | Sections | **Heading steps** for now; nested children only if users ask later. |
+| D5 | Ingredients / supplies | **Option 1:** heading + checkable action steps; nest when the list is long. No new domain concept. |
+| D6 | Legal / media posture | **Private only**; **device fetches** image candidates and uploads via the normal capture path. Attributed. Residual ToS risk — counsel before launch. |
+| D7 | Analytics source domain | **No domain / no URL** in events. Revisit with an allowlist only if needed. |
+| D8 | Quota / entitlement | **Free** with a generous per-day cap + global budget breaker (abuse bound, not monetization). First meter on `EntitlementPort`. |
+| D9 | Failure UX | **Explicit and honest** ("this site blocks us" / "we couldn't read that") + paste fallback. |
+| D10 | First corpus | Launch wedges (photography, cycling, 3d_printing) **plus ~10 mainstream recipe sites** — pick concrete hosts when filing P1 fixtures. |
+| D11 | Cache scope | **Per-user** only; short-lived retry caching OK. No cross-user shared derived copy. |
+| D12 | Public `/t/...` loop | **Dead.** Already removed (PR #53); GROWTH-007 cancelled. Named sharing/collaboration TBD separately. |
+| D13 | Model class | **Cheap class by default**; escalate on low confidence only if save-rate data justifies the 10–80× step. |
 
 ## Non-goals (v1)
 
@@ -516,28 +495,29 @@ infrastructure, and it de-risks every later phase.
 - Video/transcript import (YouTube, TikTok)
 - Importing a whole site or a listicle as many processes at once
 - Re-fetching to keep an imported process in sync with its source
-- Publishing imported third-party content through the `/t/{category}/{slug}` loop
+- Any public process page or public discovery of imported (or authored) content
 - Unlisted/secret-link sharing as a substitute for authenticated access
 - A new domain concept for ingredients, quantities, or timers
+- Server-side write of imported image bytes into Storage
 
 ## Proposed beads
 
-Not yet filed — D1, D2, and D6 should be settled first, since they decide
-whether phases P1–P3 exist at all.
+Product decisions above are settled. File implementation beads when ready to
+build; TDD per [`AGENTS.md`](../AGENTS.md).
 
 | Proposed | Work |
 | --- | --- |
-| Design decision bead | Resolve D1/D2/D6 and record the answers here |
+| P0.0 | Schema: `processes.source_url` / `source_site_name` (+ PowerSync / RLS) |
 | P0.1 | `ExtractedProcessDraft` domain type + pure validation (TDD) |
-| P0.2 | Paste-text → draft mapper + fixture corpus |
-| P0.3 | Draft review UI + save via `ProcessRepository` (+ `testID`s, Playwright) |
+| P0.2 | Paste-text → draft mapper + fixture corpus (ingredients as heading+actions; sections as headings) |
+| P0.3 | Draft review UI + save via `ProcessRepository` (+ `testID`s, Playwright); explicit failure + paste |
 | P1.1 | `WebImportPort` + memory/fixture adapter |
-| P1.2 | Extraction service skeleton: fetch, SSRF guards, robots, caching |
-| P1.3 | Tier 1 structured-data extractor against the fixture corpus |
+| P1.2 | Edge Function skeleton: fetch, SSRF guards, robots, **per-user** caching |
+| P1.3 | Tier 1 structured-data extractor against the fixture corpus (D10 hosts) |
 | P1.4 | HTTP adapter + DI wiring + offline/error states |
 | P2.1 | Image candidate selection + opt-in picker |
-| P2.2 | Image copy into Storage through the device capture path |
+| P2.2 | Device fetch of candidates → local file → `MediaRepository` / upload queue |
 | P3.1 | Tier 2 heuristic extractor |
-| P3.2 | Tier 3 LLM extractor behind quota |
+| P3.2 | Tier 3 LLM extractor (cheap model) behind quota |
 | P3.3 | Cost telemetry + per-user quota + global budget circuit breaker |
-| X.1 | Taxonomy update: `url_import_*` events + `process_created.source=url_import` |
+| X.1 | Taxonomy update: `url_import_*` events + `process_created.source=url_import` (no domain) |

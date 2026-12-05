@@ -6,7 +6,7 @@ Consumer app for reusable, nestable **Processes** (hobby workflows first). iOS +
 
 Architecture and working rules: [`AGENTS.md`](./AGENTS.md). Code map: [`docs/feature-map.md`](./docs/feature-map.md) and [`src/README.md`](./src/README.md). Work tracking and product decisions: Beads (`bd`). `.plans/` is a maintainers' local, uncommitted directory and is not present in clones.
 
-Design sketches (feasibility + open decisions, not implemented):
+Design sketches (decisions settled; not implemented):
 
 - [`docs/import-from-url.md`](./docs/import-from-url.md) — paste a recipe/craft/instructions link, get a Process
 
