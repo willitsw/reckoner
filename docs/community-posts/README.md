@@ -1,5 +1,7 @@
 # Community template posts (GROWTH-002)
 
+Audience: marketing/growth work only; agents can skip unless the task is growth.
+
 Draft posts that lead with a useful hobby checklist, then a short Reckoner
 mention and early-access path. Use these as copy for Reddit, Discord, clubs, or
 newsletters — adapt tone to each community’s self-promotion rules. Full venue

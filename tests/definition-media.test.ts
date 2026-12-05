@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-
-import { groupDefinitionMedia } from '../src/modules/process/group-definition-media';
 import type { MediaAsset } from '../src/domain/types';
+import { groupDefinitionMedia } from '../src/modules/process/group-definition-media';
 
 function asset(partial: Partial<MediaAsset> & Pick<MediaAsset, 'id' | 'processId'>): MediaAsset {
   return {

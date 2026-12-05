@@ -58,9 +58,7 @@ function createFakeSupabase(): FakeSupabase {
         }
         return {
           data: {
-            session: authState.session
-              ? { access_token: authState.session.access_token }
-              : null,
+            session: authState.session ? { access_token: authState.session.access_token } : null,
           },
           error: null,
         };
@@ -334,10 +332,13 @@ describe('PowerSync connector uploadData', () => {
       ],
     });
 
-    await assert.rejects(() => connector.uploadData(db), (error: unknown) => {
-      assert.equal((error as { message?: string }).message, 'rls denied');
-      return true;
-    });
+    await assert.rejects(
+      () => connector.uploadData(db),
+      (error: unknown) => {
+        assert.equal((error as { message?: string }).message, 'rls denied');
+        return true;
+      },
+    );
     assert.equal(completeCalled(), false);
   });
 

@@ -38,10 +38,7 @@ describe('activation analytics (METRICS-003)', () => {
     assert.equal(signedIn[0]?.properties.surface, 'app');
     assert.equal(signedIn[0]?.properties.event_version, 1);
     assert.ok(typeof signedIn[0]?.properties.occurred_at === 'string');
-    assert.equal(
-      Object.prototype.hasOwnProperty.call(signedIn[0]?.properties ?? {}, 'title'),
-      false,
-    );
+    assert.equal(Object.hasOwn(signedIn[0]?.properties ?? {}, 'title'), false);
   });
 
   it('tracks process_created with is_first_process and without title content', async () => {

@@ -17,11 +17,7 @@ function randomJitter(): string {
  * Jitter is appended when it stays inside the bounds so two devices picking
  * the same midpoint do not collide. Pass `''` for a stable key in tests.
  */
-export function rankBetween(
-  before: string | null,
-  after: string | null,
-  jitter?: string,
-): string {
+export function rankBetween(before: string | null, after: string | null, jitter?: string): string {
   if (before !== null && after !== null && before >= after) {
     throw new Error('Cannot place a step between those positions.');
   }

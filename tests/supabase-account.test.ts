@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
 import { afterEach, before, describe, it, mock } from 'node:test';
 import type { SupabaseClient } from '@supabase/supabase-js';
-
+import { DISPLAY_NAME_MAX_LENGTH } from '../src/domain/display-name';
 import type { Account } from '../src/domain/types';
 import type { AccountPort } from '../src/ports/account';
-import { DISPLAY_NAME_MAX_LENGTH } from '../src/domain/display-name';
 
 type SessionUser = {
   id: string;
@@ -61,12 +60,18 @@ mock.module('@react-native-async-storage/async-storage', {
 
 type FakeClient = {
   auth: {
-    getSession: () => Promise<{ data: { session: { user: SessionUser } | null }; error: Error | null }>;
+    getSession: () => Promise<{
+      data: { session: { user: SessionUser } | null };
+      error: Error | null;
+    }>;
     signOut: (opts?: { scope?: string }) => Promise<{ error: Error | null }>;
   };
   from: (table: string) => {
     select: (cols: string) => {
-      eq: (col: string, value: string) => {
+      eq: (
+        col: string,
+        value: string,
+      ) => {
         maybeSingle: () => Promise<{ data: ProfileRow | null; error: Error | null }>;
       };
     };
@@ -343,10 +348,7 @@ describe('Supabase account adapter', () => {
     client.sessionUser = null;
     const account = createSupabaseAccountAdapter(asClient(client));
 
-    await assert.rejects(
-      () => account.updateDisplayName('Ada'),
-      /Sign in to update this account/,
-    );
+    await assert.rejects(() => account.updateDisplayName('Ada'), /Sign in to update this account/);
   });
 
   it('deleteAccount clears the cached row before the RPC and signs out locally', async () => {

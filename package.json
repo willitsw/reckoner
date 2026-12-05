@@ -14,11 +14,18 @@
     "seed:dev": "tsx scripts/seed-dev-user.ts",
     "early-access-api": "tsx scripts/early-access-api.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tests && tsc --noEmit -p scripts",
+    "docs:check": "tsx scripts/check-doc-paths.ts",
+    "memories:check": "tsx scripts/check-bd-memories.ts",
     "test": "tsx --test --experimental-test-module-mocks \"tests/**/*.test.ts\"",
     "test:db": "supabase start && supabase test db",
     "test:e2e:web": "playwright test --config e2e/playwright.config.ts",
     "test:e2e:web:ui": "playwright test --config e2e/playwright.config.ts --ui",
-    "test:e2e:maestro": "sh scripts/run-e2e-maestro.sh"
+    "test:e2e:maestro": "sh scripts/run-e2e-maestro.sh",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "static": "npm run typecheck && npm run lint && npm run docs:check"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
@@ -55,13 +62,14 @@
     "react-native-worklets": "0.10.1"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
     "@playwright/test": "^1.63.0",
     "@powersync/node": "^1.1.1",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^22.20.2",
     "@types/react": "~19.2.2",
     "better-sqlite3": "^13.0.3",
-    "supabase": "2.75.0",
+    "supabase": "3.5.0",
     "tsx": "^4.23.13",
     "typescript": "~6.0.3"
   }

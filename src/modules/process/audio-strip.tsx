@@ -2,32 +2,26 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Text } from '@/components/Themed';
-import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
+import Colors from '@/constants/Colors';
 import { getContainer } from '@/src/di/container';
 import type { MediaAsset, ProcessId, StepId } from '@/src/domain/types';
 import { useSession } from '@/src/modules/auth/session-context';
 import { assertEntitlement } from '@/src/modules/billing/assert-entitlement';
 import { definitionAudioPlaybackUri } from '@/src/modules/process/definition-audio-playback';
 import {
+  type ActiveAudioRecording,
   pickAudio,
   startAudioRecording,
-  type ActiveAudioRecording,
 } from '@/src/modules/process/pick-audio';
 import {
-  playDefinitionAudio,
   type DefinitionAudioPlayback,
+  playDefinitionAudio,
 } from '@/src/modules/process/play-definition-audio';
 import { definitionAudio } from '@/src/modules/process/split-definition-media';
 
 /** Read-only definition audio for the run screen (play only — no attach/delete). */
-export function DefinitionAudioView({
-  assets,
-  testID,
-}: {
-  assets: MediaAsset[];
-  testID: string;
-}) {
+export function DefinitionAudioView({ assets, testID }: { assets: MediaAsset[]; testID: string }) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme];
   const audioAssets = definitionAudio(assets);
@@ -79,14 +73,16 @@ export function DefinitionAudioView({
           <View
             key={asset.id}
             testID={`media-row-${asset.id}`}
-            style={[styles.row, { borderColor: colors.border, backgroundColor: colors.background }]}>
+            style={[styles.row, { borderColor: colors.border, backgroundColor: colors.background }]}
+          >
             <View
               testID={`media-audio-${asset.id}`}
               accessibilityLabel={asset.caption || 'Process audio'}
               style={[
                 styles.audioMark,
                 { backgroundColor: colors.surface, borderColor: colors.border },
-              ]}>
+              ]}
+            >
               <Text style={{ color: colors.textSecondary, fontWeight: '700', fontSize: 12 }}>
                 Audio
               </Text>
@@ -104,12 +100,14 @@ export function DefinitionAudioView({
                 disabled={!playable}
                 onPress={() => void togglePlay(asset)}
                 accessibilityRole="button"
-                accessibilityLabel={active ? 'Stop audio' : 'Play audio'}>
+                accessibilityLabel={active ? 'Stop audio' : 'Play audio'}
+              >
                 <Text
                   style={{
                     color: playable ? colors.tint : colors.border,
                     fontWeight: '600',
-                  }}>
+                  }}
+                >
                   {active ? 'Stop' : 'Play'}
                 </Text>
               </Pressable>
@@ -144,10 +142,8 @@ export function AudioStrip({
   const [busy, setBusy] = useState(false);
   const [recording, setRecording] = useState<ActiveAudioRecording | null>(null);
   const audioAssets = definitionAudio(assets);
-  const attachTestId =
-    stepId === null ? 'process-attach-audio' : `step-attach-audio-${stepId}`;
-  const recordTestId =
-    stepId === null ? 'process-record-audio' : `step-record-audio-${stepId}`;
+  const attachTestId = stepId === null ? 'process-attach-audio' : `step-attach-audio-${stepId}`;
+  const recordTestId = stepId === null ? 'process-record-audio' : `step-record-audio-${stepId}`;
 
   const recordingRef = useRef(recording);
   recordingRef.current = recording;
@@ -234,28 +230,29 @@ export function AudioStrip({
   const empty = audioAssets.length === 0;
 
   return (
-    <View
-      testID={stepId === null ? 'process-audio' : `step-audio-${stepId}`}
-      style={styles.wrap}>
+    <View testID={stepId === null ? 'process-audio' : `step-audio-${stepId}`} style={styles.wrap}>
       <View style={styles.header}>
         <Text style={[styles.label, { color: colors.textSecondary }]}>Audio</Text>
         <View style={styles.headerActions}>
           <Pressable
             testID={attachTestId}
             disabled={busy || disabled || recording !== null}
-            onPress={() => void attachPicked()}>
+            onPress={() => void attachPicked()}
+          >
             <Text
               style={{
                 color: busy || disabled || recording ? colors.border : colors.tint,
                 fontWeight: '600',
-              }}>
+              }}
+            >
               Add audio
             </Text>
           </Pressable>
           <Pressable
             testID={recordTestId}
             disabled={(busy && !recording) || disabled}
-            onPress={() => void toggleRecord()}>
+            onPress={() => void toggleRecord()}
+          >
             <Text
               style={{
                 color: recording
@@ -264,7 +261,8 @@ export function AudioStrip({
                     ? colors.border
                     : colors.textSecondary,
                 fontWeight: '600',
-              }}>
+              }}
+            >
               {recording ? 'Stop' : 'Record'}
             </Text>
           </Pressable>
@@ -282,7 +280,11 @@ export function AudioStrip({
             asset={asset}
             disabled={busy || disabled || recording !== null}
             onUpdate={(patch) =>
-              void run(() => getContainer().media.updateMedia(asset.id, patch).then(() => undefined))
+              void run(() =>
+                getContainer()
+                  .media.updateMedia(asset.id, patch)
+                  .then(() => undefined),
+              )
             }
             onRemove={() => void run(() => getContainer().media.softDelete(asset.id))}
           />
@@ -311,16 +313,18 @@ function AudioRow({
   useEffect(() => {
     setCaption(asset.caption);
     captionRef.current = asset.caption;
-  }, [asset.caption, asset.id]);
+  }, [asset.caption]);
 
   return (
     <View
       testID={`media-row-${asset.id}`}
-      style={[styles.row, { borderColor: colors.border, backgroundColor: colors.background }]}>
+      style={[styles.row, { borderColor: colors.border, backgroundColor: colors.background }]}
+    >
       <View
         testID={`media-audio-${asset.id}`}
         accessibilityLabel={asset.caption || 'Process audio'}
-        style={[styles.audioMark, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        style={[styles.audioMark, { backgroundColor: colors.surface, borderColor: colors.border }]}
+      >
         <Text style={{ color: colors.textSecondary, fontWeight: '700', fontSize: 12 }}>Audio</Text>
         <View
           testID={`media-uploaded-${asset.id}`}

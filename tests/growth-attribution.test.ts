@@ -49,10 +49,7 @@ describe('growth attribution parsing (METRICS-004)', () => {
     assert.equal(attribution.utmContent, truncateUtmToken(long));
     assert.equal(attribution.utmContent.length, 64);
 
-    assert.equal(
-      normalizeGrowthAttribution({ utm_source: 'newsletter' }).channel,
-      'newsletter',
-    );
+    assert.equal(normalizeGrowthAttribution({ utm_source: 'newsletter' }).channel, 'newsletter');
   });
 
   it('maps structured hobbies to taxonomy hobby_wedge enums', () => {

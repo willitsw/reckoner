@@ -1,12 +1,12 @@
-import { createProcessWithEntitlement } from '@/src/modules/billing/create-process-with-entitlement';
+import { isRunComplete, type RunNode } from '@/src/domain/run';
+import type { Process, ProcessId, Run, Step, StepKind, UserId } from '@/src/domain/types';
 import {
-  createMemoryActivationLedger,
   type ActivationLedger,
+  createMemoryActivationLedger,
 } from '@/src/modules/analytics/activation-ledger';
 import { accountEventProps } from '@/src/modules/analytics/common-props';
 import { trackAnalyticsEvent } from '@/src/modules/analytics/track-event';
-import { isRunComplete, type RunNode } from '@/src/domain/run';
-import type { Process, ProcessId, Run, Step, StepKind, UserId } from '@/src/domain/types';
+import { createProcessWithEntitlement } from '@/src/modules/billing/create-process-with-entitlement';
 import type { AnalyticsPort } from '@/src/ports/analytics';
 import type { EntitlementPort } from '@/src/ports/entitlement';
 import type {
@@ -16,7 +16,7 @@ import type {
 } from '@/src/ports/process-repository';
 import type { RunRepository } from '@/src/ports/run-repository';
 
-export { createMemoryActivationLedger, type ActivationLedger };
+export { type ActivationLedger, createMemoryActivationLedger };
 
 export type AuthProviderAnalytics = 'email' | 'apple' | 'google' | 'other' | 'unknown';
 
@@ -30,7 +30,10 @@ export type StepKindAnalytics =
   | 'other'
   | 'unknown';
 
-function mapStepKind(kind: StepKind | undefined, childProcessId: string | null | undefined): StepKindAnalytics {
+function mapStepKind(
+  kind: StepKind | undefined,
+  childProcessId: string | null | undefined,
+): StepKindAnalytics {
   if (childProcessId) return 'include';
   if (kind === 'action' || kind === undefined) return 'check';
   if (kind === 'note') return 'note_slot';
@@ -216,8 +219,7 @@ export async function checkRunStepWithAnalytics(
     return;
   }
 
-  const wasComplete =
-    input.alreadyComplete ?? isRunComplete(input.nodes, input.previouslyChecked);
+  const wasComplete = input.alreadyComplete ?? isRunComplete(input.nodes, input.previouslyChecked);
   await runs.check(input.runId, input.stepId, input.occurrencePath);
   const nextChecked = new Set(input.previouslyChecked);
   nextChecked.add(input.occurrencePath);

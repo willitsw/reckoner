@@ -3,21 +3,21 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
   Easing,
+  type LayoutChangeEvent,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   TextInput,
   View,
-  type LayoutChangeEvent,
 } from 'react-native';
 
 import { Text } from '@/components/Themed';
 import { getContainer } from '@/src/di/container';
 import {
   EARLY_ACCESS_HOBBIES,
-  normalizeEarlyAccessAttribution,
   type EarlyAccessHobby,
+  normalizeEarlyAccessAttribution,
 } from '@/src/domain/early-access';
 import { getOrCreateAnonymousId } from '@/src/modules/analytics/anonymous-id';
 import { submitEarlyAccessWithAttribution } from '@/src/modules/analytics/growth-attribution';
@@ -188,10 +188,7 @@ export default function EarlyAccessScreen() {
         showsVerticalScrollIndicator={false}
       >
         <Animated.View
-          style={[
-            styles.hero,
-            { opacity: heroOpacity, transform: [{ translateY: heroShift }] },
-          ]}
+          style={[styles.hero, { opacity: heroOpacity, transform: [{ translateY: heroShift }] }]}
         >
           <Text style={styles.brand} accessibilityRole="header">
             Reckoner
@@ -205,7 +202,10 @@ export default function EarlyAccessScreen() {
               accessibilityRole="button"
               accessibilityLabel="Get early access"
               onPress={() => {
-                scrollRef.current?.scrollTo({ y: Math.max(formOffsetY.current - 24, 0), animated: true });
+                scrollRef.current?.scrollTo({
+                  y: Math.max(formOffsetY.current - 24, 0),
+                  animated: true,
+                });
               }}
               style={styles.primaryCta}
               testID="early-access-cta"
@@ -277,7 +277,9 @@ export default function EarlyAccessScreen() {
                       style={[styles.hobbyChip, selected && styles.hobbyChipSelected]}
                       testID={`early-access-hobby-${hobby}`}
                     >
-                      <Text style={[styles.hobbyChipLabel, selected && styles.hobbyChipLabelSelected]}>
+                      <Text
+                        style={[styles.hobbyChipLabel, selected && styles.hobbyChipLabelSelected]}
+                      >
                         {HOBBY_LABELS[hobby]}
                       </Text>
                     </Pressable>

@@ -1,5 +1,5 @@
-import { PowerSyncDatabase } from '@powersync/react-native';
 import type { CommonPowerSyncDatabase } from '@powersync/common';
+import { PowerSyncDatabase } from '@powersync/react-native';
 
 import { AppSchema } from './schema';
 

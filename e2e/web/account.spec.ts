@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 
 import { byTestId, signIn, typeInto } from './helpers';
 
@@ -60,7 +60,9 @@ test.describe('account screen', () => {
     await typeInto(page, 'account-name', 'a'.repeat(DISPLAY_NAME_MAX_LENGTH + 1));
     await byTestId(page, 'account-name-save').click();
     await expect(byTestId(page, 'account-name-error')).toContainText('80 characters or fewer');
-    await expect(byTestId(page, 'account-name')).toHaveValue('a'.repeat(DISPLAY_NAME_MAX_LENGTH + 1));
+    await expect(byTestId(page, 'account-name')).toHaveValue(
+      'a'.repeat(DISPLAY_NAME_MAX_LENGTH + 1),
+    );
 
     // Previous saved name is kept after reload / re-focus.
     await byTestId(page, 'tab-library').click();

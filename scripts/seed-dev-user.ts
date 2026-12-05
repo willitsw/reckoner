@@ -11,16 +11,12 @@
  *
  * Usage: npm run seed:dev
  */
-import { readFileSync, existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-import {
-  DEMO_DISPLAY_NAME,
-  DEMO_EMAIL,
-  DEMO_PASSWORD,
-} from '../src/dev/demo-credentials';
+import { DEMO_DISPLAY_NAME, DEMO_EMAIL, DEMO_PASSWORD } from '../src/dev/demo-credentials';
 
 function loadEnvFile() {
   const path = resolve(process.cwd(), '.env');

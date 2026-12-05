@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-  completeNativeAppleSignIn,
   type AppleNativeAuth,
+  completeNativeAppleSignIn,
   type ExchangeAppleIdToken,
 } from '../src/adapters/supabase/native-apple-sign-in';
 import type { AuthSession } from '../src/ports/auth';
@@ -13,7 +13,9 @@ const session: AuthSession = {
   accessToken: 'access-token',
 };
 
-function createAppleAuth(impl: Partial<AppleNativeAuth> & Pick<AppleNativeAuth, 'signInAsync'>): AppleNativeAuth {
+function createAppleAuth(
+  impl: Partial<AppleNativeAuth> & Pick<AppleNativeAuth, 'signInAsync'>,
+): AppleNativeAuth {
   return {
     isAvailableAsync: async () => true,
     ...impl,

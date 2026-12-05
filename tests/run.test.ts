@@ -74,7 +74,13 @@ describe('run expansion', () => {
       step({ id: 's3', processId: 'pack', body: 'Spare kit', childProcessId: 'camera' }),
       step({ id: 's2', processId: 'camera', body: 'Insert battery' }),
       step({ id: 's4', processId: 'camera', body: 'Optional cloth', optional: true }),
-      step({ id: 'h1', processId: 'pack', body: 'Before you leave', kind: 'heading', position: 'h' }),
+      step({
+        id: 'h1',
+        processId: 'pack',
+        body: 'Before you leave',
+        kind: 'heading',
+        position: 'h',
+      }),
     ];
     const nodes = expandFixture('pack', [pack, camera], steps);
 
@@ -93,7 +99,12 @@ describe('run expansion', () => {
   it('does not treat a deleted include as done unless it is explicitly checked', () => {
     const parent = process('parent', 'Session');
     const child = process('child', 'Lights', '2026-09-13T00:00:00.000Z');
-    const include = step({ id: 's1', processId: 'parent', body: 'Set lights', childProcessId: 'child' });
+    const include = step({
+      id: 's1',
+      processId: 'parent',
+      body: 'Set lights',
+      childProcessId: 'child',
+    });
     const nodes = expandFixture('parent', [parent, child], [include]);
 
     assert.equal(nodes[0]?.include?.unavailable, true);
@@ -205,7 +216,13 @@ describe('run progress and completion', () => {
       step({ id: 's3', processId: 'pack', body: 'Spare kit', childProcessId: 'camera' }),
       step({ id: 's2', processId: 'camera', body: 'Insert battery' }),
       step({ id: 's4', processId: 'camera', body: 'Optional cloth', optional: true }),
-      step({ id: 'h1', processId: 'pack', body: 'Before you leave', kind: 'heading', position: 'h' }),
+      step({
+        id: 'h1',
+        processId: 'pack',
+        body: 'Before you leave',
+        kind: 'heading',
+        position: 'h',
+      }),
     ];
     const nodes = expandFixture('pack', [pack, camera], steps);
 

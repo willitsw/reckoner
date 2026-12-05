@@ -26,6 +26,8 @@ Marketing one-liner:
 | [`tests/demo-asset.test.ts`](../tests/demo-asset.test.ts) | Asserts nesting + completed run with fake data |
 | This doc | Storyboard, capture notes, reuse for landing / posts |
 
+Nothing in the app or npm scripts calls `seedDemoAsset`; it is exercised by the test and available for manual capture.
+
 Related (broader hobby library, not the short ad flow):
 [`src/dev/demo-library.ts`](../src/dev/demo-library.ts).
 

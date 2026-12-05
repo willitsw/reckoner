@@ -16,7 +16,7 @@ export function createMemoryBiometricAdapter(
   nextAuthenticateResult: boolean;
   lastPromptMessage: string | null;
 } {
-  let available = options.available ?? true;
+  const available = options.available ?? true;
   let lockEnabled = options.lockEnabled ?? false;
   const label = options.label ?? 'Face ID';
   let nextAuthenticateResult = true;

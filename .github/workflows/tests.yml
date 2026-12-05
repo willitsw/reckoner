@@ -33,6 +33,12 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: Lint & format (Biome)
+        run: npm run lint
+
+      - name: Docs reference existing paths
+        run: npm run docs:check
+
       - name: Unit tests
         run: npm test
 
@@ -88,7 +94,38 @@ jobs:
 
       - uses: supabase/setup-cli@v1
         with:
-          version: 2.75.0
+          version: 3.5.0
 
       - name: Start local Supabase and run pgTAP
         run: npm run test:db
+
+  pr-test-coverage:
+    name: PR test coverage section
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require Test coverage section when behavior paths change
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { data: files } = await github.rest.pulls.listFiles({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.issue.number,
+              per_page: 100,
+            });
+            const behavior = /^(app\/|src\/|tests\/|supabase\/|e2e\/)/;
+            const touchesBehavior = files.some((f) => behavior.test(f.filename));
+            if (!touchesBehavior) {
+              core.info('No behavior paths changed; skipping Test coverage check.');
+              return;
+            }
+            const body = context.payload.pull_request.body || '';
+            if (!/test\s*coverage/i.test(body)) {
+              core.setFailed(
+                'PR description must include a Test coverage section when changing app/, src/, tests/, supabase/, or e2e/. See AGENTS.md Testing.',
+              );
+            } else {
+              core.info('Test coverage section found.');
+            }

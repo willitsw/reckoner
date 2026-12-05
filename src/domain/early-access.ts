@@ -4,12 +4,7 @@ import type {
   EarlyAccessSignupInput,
 } from '@/src/ports/early-access-signup';
 
-export const EARLY_ACCESS_HOBBIES = [
-  'photography',
-  'cycling',
-  '3d-printing',
-  'other',
-] as const;
+export const EARLY_ACCESS_HOBBIES = ['photography', 'cycling', '3d-printing', 'other'] as const;
 
 export type EarlyAccessHobby = (typeof EARLY_ACCESS_HOBBIES)[number];
 

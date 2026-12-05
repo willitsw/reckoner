@@ -6,9 +6,7 @@ test.describe('reset-password screen', () => {
   test('without a session shows invalid/expired and returns to sign-in', async ({ page }) => {
     await page.goto('/reset-password');
     await expect(byTestId(page, 'reset-password-screen')).toBeVisible();
-    await expect(byTestId(page, 'reset-password-invalid')).toContainText(
-      'invalid or expired',
-    );
+    await expect(byTestId(page, 'reset-password-invalid')).toContainText('invalid or expired');
 
     await byTestId(page, 'reset-password-back').click();
     await expect(byTestId(page, 'sign-in-screen')).toBeVisible();

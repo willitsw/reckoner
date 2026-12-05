@@ -1,5 +1,5 @@
-import { PowerSyncDatabase } from '@powersync/web';
 import type { CommonPowerSyncDatabase } from '@powersync/common';
+import { PowerSyncDatabase } from '@powersync/web';
 
 import { AppSchema } from './schema';
 import { webPowerSyncWorkerOptions } from './web-workers';

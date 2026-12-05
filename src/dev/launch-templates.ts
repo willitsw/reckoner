@@ -1,11 +1,10 @@
-import type { ProcessRepository } from '@/src/ports/process-repository';
-import type { UserId } from '@/src/domain/types';
-
 import {
-  seedProcessSpecs,
   type ProcessSpec,
   type SeedProcessLibraryOptions,
+  seedProcessSpecs,
 } from '@/src/dev/process-seed';
+import type { UserId } from '@/src/domain/types';
+import type { ProcessRepository } from '@/src/ports/process-repository';
 
 /**
  * Launch niche templates (GROWTH-004 / reckoner-8dw.10).
@@ -41,8 +40,7 @@ export const LAUNCH_TEMPLATES: readonly ProcessSpec[] = [
   {
     key: 'camera-bag',
     title: 'Camera bag pack-out',
-    notes:
-      'Weekend shoot kit. Nested body check stays live everywhere you include it.',
+    notes: 'Weekend shoot kit. Nested body check stays live everywhere you include it.',
     pin: true,
     steps: [
       { body: 'Power and media', kind: 'heading' },

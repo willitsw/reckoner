@@ -46,18 +46,17 @@ export function createMemoryMediaRepository(deps: MemoryMediaDeps): MediaReposit
   function siblings(processId: ProcessId, stepId: StepId | null) {
     return [...media.values()].filter(
       (asset) =>
-        asset.processId === processId &&
-        asset.stepId === stepId &&
-        asset.deletedAt === null,
+        asset.processId === processId && asset.stepId === stepId && asset.deletedAt === null,
     );
   }
 
   function nextPosition(processId: ProcessId, stepId: StepId | null, explicit?: string) {
     if (explicit !== undefined) return explicit;
-    const last = siblings(processId, stepId)
-      .map((asset) => asset.position)
-      .sort(compareRank)
-      .at(-1) ?? null;
+    const last =
+      siblings(processId, stepId)
+        .map((asset) => asset.position)
+        .sort(compareRank)
+        .at(-1) ?? null;
     return rankBetween(last, null);
   }
 

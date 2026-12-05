@@ -33,10 +33,7 @@ export interface ProcessRepository {
    */
   listIncludeCandidates(parentId: ProcessId): Promise<Process[]>;
   createProcess(input: CreateProcessInput): Promise<Process>;
-  updateProcess(
-    id: ProcessId,
-    patch: Partial<Pick<Process, 'title' | 'notes'>>,
-  ): Promise<Process>;
+  updateProcess(id: ProcessId, patch: Partial<Pick<Process, 'title' | 'notes'>>): Promise<Process>;
   pinProcess(id: ProcessId): Promise<Process>;
   unpinProcess(id: ProcessId): Promise<Process>;
   archiveProcess(id: ProcessId): Promise<Process>;
@@ -48,7 +45,9 @@ export interface ProcessRepository {
   createStep(input: CreateStepInput): Promise<Step>;
   updateStep(
     id: string,
-    patch: Partial<Pick<Step, 'body' | 'notes' | 'kind' | 'optional' | 'url' | 'position' | 'childProcessId'>>,
+    patch: Partial<
+      Pick<Step, 'body' | 'notes' | 'kind' | 'optional' | 'url' | 'position' | 'childProcessId'>
+    >,
   ): Promise<Step>;
   /** Soft delete. Dropped from authoring and from expanded runs. */
   deleteStep(id: string): Promise<void>;

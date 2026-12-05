@@ -1,27 +1,20 @@
+import { Stack, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  TextInput,
-  View,
-} from 'react-native';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
-import { useFocusEffect } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { Text } from '@/components/Themed';
-import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
+import Colors from '@/constants/Colors';
+import { getContainer } from '@/src/di/container';
 import { processTitle } from '@/src/domain/process-title';
 import type { MediaAsset, Process, ProcessId, Step, StepKind } from '@/src/domain/types';
-import { getContainer } from '@/src/di/container';
 import {
   attachIncludeWithAnalytics,
   createStepWithAnalytics,
 } from '@/src/modules/analytics/activation';
-import { IncludePicker } from '@/src/modules/process/include-picker';
-import { createAndAttachInclude } from '@/src/modules/process/create-and-attach-include';
 import { AudioStrip } from '@/src/modules/process/audio-strip';
+import { createAndAttachInclude } from '@/src/modules/process/create-and-attach-include';
+import { IncludePicker } from '@/src/modules/process/include-picker';
 import { MediaStrip } from '@/src/modules/process/media-strip';
 import { positionAfterMove } from '@/src/modules/process/order';
 
@@ -166,8 +159,13 @@ export default function ProcessDetailScreen() {
             onPress={() => router.push(`/run/${process.id}`)}
             style={({ pressed }) => [
               styles.tool,
-              { backgroundColor: colors.tint, borderColor: colors.tint, opacity: pressed ? 0.8 : 1 },
-            ]}>
+              {
+                backgroundColor: colors.tint,
+                borderColor: colors.tint,
+                opacity: pressed ? 0.8 : 1,
+              },
+            ]}
+          >
             <Text style={{ color: '#fff', fontWeight: '600' }}>{hasRun ? 'Resume' : 'Run'}</Text>
           </Pressable>
           {archived ? (
@@ -177,7 +175,8 @@ export default function ProcessDetailScreen() {
               style={({ pressed }) => [
                 styles.tool,
                 { borderColor: colors.border, opacity: pressed ? 0.7 : 1 },
-              ]}>
+              ]}
+            >
               <Text style={{ color: colors.text, fontWeight: '600' }}>Unarchive</Text>
             </Pressable>
           ) : (
@@ -194,7 +193,8 @@ export default function ProcessDetailScreen() {
                 style={({ pressed }) => [
                   styles.tool,
                   { borderColor: colors.border, opacity: pressed ? 0.7 : 1 },
-                ]}>
+                ]}
+              >
                 <Text style={{ color: colors.text, fontWeight: '600' }}>
                   {process.pinnedAt ? 'Unpin' : 'Pin'}
                 </Text>
@@ -205,7 +205,8 @@ export default function ProcessDetailScreen() {
                 style={({ pressed }) => [
                   styles.tool,
                   { borderColor: colors.border, opacity: pressed ? 0.7 : 1 },
-                ]}>
+                ]}
+              >
                 <Text style={{ color: colors.text, fontWeight: '600' }}>Archive</Text>
               </Pressable>
             </>
@@ -215,13 +216,15 @@ export default function ProcessDetailScreen() {
         {archived ? (
           <Text
             testID="process-archived-banner"
-            style={[styles.section, { color: colors.textSecondary }]}>
+            style={[styles.section, { color: colors.textSecondary }]}
+          >
             Archived. It stays out of the library until you unarchive it.
           </Text>
         ) : null}
         <Text
           testID="process-dismiss-keyboard"
-          style={[styles.section, { color: colors.textSecondary }]}>
+          style={[styles.section, { color: colors.textSecondary }]}
+        >
           Actions can be checked off. Headings and notes cannot. Optional actions do not block
           completion. An action can include another process.
         </Text>
@@ -246,7 +249,8 @@ export default function ProcessDetailScreen() {
         {steps.length === 0 ? (
           <Text
             testID="process-empty-steps"
-            style={[styles.section, { color: colors.textSecondary }]}>
+            style={[styles.section, { color: colors.textSecondary }]}
+          >
             No steps yet. Add the actions you check off each time — pack, set up, tune.
           </Text>
         ) : null}
@@ -258,7 +262,9 @@ export default function ProcessDetailScreen() {
             index={index}
             total={steps.length}
             media={mediaAssets.filter((asset) => asset.stepId === step.id)}
-            onChange={(patch) => void run(() => getContainer().processes.updateStep(step.id, patch))}
+            onChange={(patch) =>
+              void run(() => getContainer().processes.updateStep(step.id, patch))
+            }
             onMove={(toIndex) =>
               void run(async () => {
                 const position = positionAfterMove(steps, step.id, toIndex);
@@ -273,9 +279,7 @@ export default function ProcessDetailScreen() {
             onOpenInclude={(childId) => router.push(`/process/${childId}`)}
             onInclude={() => setPickingStepId(step.id)}
             onRemoveInclude={() =>
-              void run(() =>
-                getContainer().processes.updateStep(step.id, { childProcessId: null }),
-              )
+              void run(() => getContainer().processes.updateStep(step.id, { childProcessId: null }))
             }
           />
         ))}
@@ -322,7 +326,8 @@ export default function ProcessDetailScreen() {
             style={({ pressed }) => [
               styles.addButton,
               { backgroundColor: colors.tint, opacity: pressed ? 0.8 : 1 },
-            ]}>
+            ]}
+          >
             <Text style={styles.addLabel}>Add</Text>
           </Pressable>
         </View>
@@ -348,7 +353,8 @@ export default function ProcessDetailScreen() {
                 style={({ pressed }) => [
                   styles.tool,
                   { borderColor: colors.border, opacity: pressed ? 0.7 : 1 },
-                ]}>
+                ]}
+              >
                 <Text style={{ color: colors.text, fontWeight: '600' }}>Cancel</Text>
               </Pressable>
             ) : null}
@@ -367,7 +373,8 @@ export default function ProcessDetailScreen() {
               style={({ pressed }) => [
                 styles.tool,
                 { borderColor: colors.danger, opacity: pressed ? 0.7 : 1 },
-              ]}>
+              ]}
+            >
               <Text style={{ color: colors.danger, fontWeight: '600' }}>
                 {confirmingDelete ? 'Delete process' : 'Delete'}
               </Text>
@@ -456,7 +463,8 @@ function StepCard({
   return (
     <View
       testID={`step-card-${step.id}`}
-      style={[styles.stepCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+      style={[styles.stepCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
+    >
       <View style={styles.kindRow}>
         {KINDS.map((option) => {
           const selected = step.kind === option.kind;
@@ -472,8 +480,11 @@ function StepCard({
                   borderColor: selected ? colors.tint : colors.border,
                   backgroundColor: selected ? colors.background : 'transparent',
                 },
-              ]}>
-              <Text style={{ color: selected ? colors.tint : colors.textSecondary, fontWeight: '600' }}>
+              ]}
+            >
+              <Text
+                style={{ color: selected ? colors.tint : colors.textSecondary, fontWeight: '600' }}
+              >
                 {option.label}
               </Text>
             </Pressable>
@@ -555,7 +566,8 @@ function StepCard({
         {step.kind === 'action' ? (
           <Pressable
             testID={`step-optional-${step.id}`}
-            onPress={() => onChange({ optional: !step.optional })}>
+            onPress={() => onChange({ optional: !step.optional })}
+          >
             <Text style={{ color: colors.tint, fontWeight: '600' }}>
               {step.optional ? 'Optional' : 'Required'}
             </Text>
@@ -567,20 +579,28 @@ function StepCard({
           <Pressable
             testID={`step-up-${step.id}`}
             disabled={index === 0}
-            onPress={() => onMove(index - 1)}>
-            <Text style={{ color: index === 0 ? colors.border : colors.textSecondary, fontWeight: '600' }}>
+            onPress={() => onMove(index - 1)}
+          >
+            <Text
+              style={{
+                color: index === 0 ? colors.border : colors.textSecondary,
+                fontWeight: '600',
+              }}
+            >
               Up
             </Text>
           </Pressable>
           <Pressable
             testID={`step-down-${step.id}`}
             disabled={index === total - 1}
-            onPress={() => onMove(index + 1)}>
+            onPress={() => onMove(index + 1)}
+          >
             <Text
               style={{
                 color: index === total - 1 ? colors.border : colors.textSecondary,
                 fontWeight: '600',
-              }}>
+              }}
+            >
               Down
             </Text>
           </Pressable>
@@ -675,9 +695,20 @@ const styles = StyleSheet.create({
   kindRow: { flexDirection: 'row', gap: 8 },
   kind: { borderWidth: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
   bodyInput: { fontSize: 16, borderBottomWidth: 1, paddingVertical: 6 },
-  field: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 8, fontSize: 15 },
+  field: {
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    fontSize: 15,
+  },
   includeBlock: { gap: 6 },
-  stepActions: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
+  stepActions: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 12,
+  },
   addRow: { flexDirection: 'row', gap: 8 },
   stepInput: {
     flex: 1,

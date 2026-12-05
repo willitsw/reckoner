@@ -1,7 +1,7 @@
 import { column, Schema, Table } from '@powersync/common';
 
 /**
- * Client SQLite schema for PowerSync. Matches .plans/powersync-spike.md.
+ * Client SQLite schema for PowerSync. Matches the Postgres migrations in supabase/migrations/ (maintainers' local .plans/powersync-spike.md, not in clones).
  * Shared by process + run (+ future media) adapters. `id` is provided by the SDK.
  */
 const profiles = new Table({
