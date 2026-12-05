@@ -35,7 +35,6 @@ Only events and properties listed in
 | Landing / waitlist funnel | `landing_signup_submitted`, `landing_signup_completed` with allowlisted `hobby_wedge` and truncated UTM tokens |
 | Auth handoff | `app_signed_in` with provider enum and first-sign-in boolean |
 | Activation | `process_created`, `process_step_created`, `process_included`, `run_opened`, `run_step_checked`, `run_completed`, `run_started_again` |
-| Templates | `template_viewed`, `template_imported` with opaque ids and category enums |
 | Join keys | Opaque `user_id` / `anonymous_id`, ISO timestamps, surface enum |
 
 Email addresses used for the waitlist or account live in auth / signup storage.

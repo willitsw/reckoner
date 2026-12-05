@@ -4,6 +4,14 @@ Reckoner is a consumer app for reusable, nestable processes: hobby workflows,
 pack-outs, setup routines, tune-ups, maintenance checks, and other repeatable
 real-world steps.
 
+## Product model
+
+Each user has their own **private collection** of processes, like an Obsidian
+vault. Nothing is publicly browsable, and there are no public process pages,
+public discovery, or publish action. Direct sharing with specific people, and
+collaboration on a single process or item, is a **planned feature** (design TBD).
+Marketing should not promise it beyond "planned."
+
 ## Positioning
 
 ### One-line pitch
@@ -104,7 +112,7 @@ Show a few concrete examples instead of broad category claims:
 
 **Nest processes inside processes.**
 
-Example: "Pack camera bag" includes "Camera body check," so shared sub-routines
+Example: "Pack camera bag" includes "Camera body check," so reused sub-routines
 stay up to date everywhere they are used.
 
 ### Email capture questions
@@ -119,9 +127,10 @@ The free-form answer is product research as much as a signup field.
 
 ## Getting early users
 
-### Lead with useful templates
+### Lead with useful checklist content
 
-Create public example templates or posts:
+Write standalone, useful checklist posts (the content itself is the value, not a
+link to a process page):
 
 - Camera bag checklist for weekend shoots.
 - Bike tune-up checklist before a long ride.
@@ -147,8 +156,8 @@ or do before an activity:
 - Cycling clubs.
 - Backpacking and camping forums.
 
-Lead with the useful checklist or template, then mention the app. Avoid posting
-"try my app" without a practical artifact.
+Lead with the useful checklist, then mention the app. Avoid posting "try my
+app" without a practical artifact.
 
 ### Ask for feedback
 
@@ -158,7 +167,7 @@ Good launch-post shape:
 > am building Reckoner: reusable checklists for pack-outs, tune-ups, and setup
 > workflows.
 >
-> I made this example bike tune-up process. What would you add or remove?
+> Here is the bike tune-up checklist I use. What would you add or remove?
 >
 > If you want to try the beta, here is the signup.
 
@@ -209,20 +218,21 @@ Then show concrete examples.
 - Why I stopped using Notes for recurring hobby workflows.
 - Nested checklists: the missing feature for real-world routines.
 
-Each piece should point back to Reckoner.
+Each piece should point back to Reckoner via the `/early-access` page.
 
-## Growth loops to build toward
+## Growth approach: private-first
 
-1. **Template sharing**: users can share a process template publicly.
-2. **Community libraries**: curated sets such as "best camera bag processes" or
-   "bike maintenance processes."
-3. **Import from shared template**: someone sees a useful workflow and copies it
-   into their Reckoner library.
-4. **Creator attribution**: hobby experts can publish workflows with their name
-   attached.
+Growth comes from useful standalone content in hobby communities, the
+early-access waitlist, demos, and word of mouth. There is no public-template or
+"import from a public page" acquisition loop; the product is a private
+collection per user.
 
-These loops can turn Reckoner from an app into a library of reusable hobby
-processes.
+Launch starter templates (camera bag, bike tune-up, 3D printer maintenance) are
+private, importable starter content seeded into a user's own library.
+
+Planned direction (design TBD): sharing a single process or item directly with
+specific people, and collaborating on it. Once designed, this may become a
+word-of-mouth loop; do not plan around it until then.
 
 ## Early metrics
 
@@ -236,7 +246,7 @@ Track signals that show users understand and reuse the product:
 - Return usage: user runs a process again.
 - Number of processes per active user.
 - Number of nested includes created.
-- Which template categories attract signups.
+- Which hobby categories attract signups.
 
 The core question:
 

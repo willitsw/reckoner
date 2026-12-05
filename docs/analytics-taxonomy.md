@@ -17,7 +17,7 @@ These rules apply to every event, property, and adapter:
    captions, or any other user-authored content.
 2. **Never** include URLs the user typed or attached (including media URLs,
    share links, or deep links that embed titles).
-3. **Never** include process titles, template titles, or hobby free-text the
+3. **Never** include process titles or hobby free-text the
    user typed into a form field meant for product research.
 4. Identifiers must be opaque (UUIDs or stable internal IDs). Do not derive
    properties from content (for example, hashing a title to "anonymize" it).
@@ -37,14 +37,13 @@ payloads minimal.
 
 | Gate | Meaning |
 | --- | --- |
-| `pre_auth` | Allowed before the visitor has a Reckoner account. May fire on the landing page or a public template page. Use an anonymous/session key if needed; do not invent a user id. |
+| `pre_auth` | Allowed before the visitor has a Reckoner account. May fire on the landing page. Use an anonymous/session key if needed; do not invent a user id. |
 | `account` | Requires a signed-in Reckoner account. Attach the stable `user_id` from auth. |
 
 | Event | Gate |
 | --- | --- |
 | `landing_signup_submitted` | `pre_auth` |
 | `landing_signup_completed` | `pre_auth` |
-| `template_viewed` | `pre_auth` |
 | `app_signed_in` | `account` |
 | `process_created` | `account` |
 | `process_step_created` | `account` |
@@ -53,10 +52,6 @@ payloads minimal.
 | `run_step_checked` | `account` |
 | `run_completed` | `account` |
 | `run_started_again` | `account` |
-| `template_imported` | `account` |
-
-`template_viewed` may also fire for signed-in users; the gate means it is
-**allowed** pre-auth, not that auth is forbidden.
 
 ## Common properties
 
@@ -67,7 +62,7 @@ Every event includes:
 | `event_name` | string | yes | One of the names below. |
 | `event_version` | int | yes | Start at `1`. Bump when required properties change. |
 | `occurred_at` | ISO-8601 UTC string | yes | Client event time. |
-| `surface` | enum | yes | `landing` \| `app` \| `public_template` |
+| `surface` | enum | yes | `landing` \| `app` |
 | `user_id` | string \| null | yes when gate=`account` | Opaque auth user id. Null for `pre_auth`. |
 | `anonymous_id` | string \| null | yes when gate=`pre_auth` | Opaque session/device key for funnel joins. Optional once `user_id` exists. |
 
@@ -138,7 +133,7 @@ User creates a new process definition.
 | Common (`account`) | yes | |
 | `process_id` | yes | Opaque id |
 | `is_first_process` | yes | boolean for this user |
-| `source` | yes | `blank` \| `template_import` \| `duplicate` \| `unknown` |
+| `source` | yes | `blank` \| `duplicate` \| `unknown` |
 
 **Answers:** first process created; processes per active user (count of this
 event); which hobby cohorts activate (join via signup attribution / user).
@@ -229,35 +224,6 @@ once (return / reuse signal). Prefer this over counting `run_opened` alone.
 
 **Answers:** return usage — user runs a process again.
 
-### `template_viewed`
-
-Visitor or user views a public / seed template.
-
-| Property | Required | Notes |
-| --- | --- | --- |
-| Common (`pre_auth` allowed) | yes | |
-| `template_id` | yes | Opaque id |
-| `template_category` | yes | `photography` \| `cycling` \| `3d_printing` \| `camping` \| `makers` \| `other` \| `unknown` |
-| `has_nested_include` | yes | boolean |
-
-**Answers:** which template categories attract attention / signups (join to
-signup attribution when available).
-
-### `template_imported`
-
-Signed-in user imports a template into their library.
-
-| Property | Required | Notes |
-| --- | --- | --- |
-| Common (`account`) | yes | |
-| `template_id` | yes | Opaque id |
-| `template_category` | yes | Same allowlist as viewed |
-| `resulting_process_id` | yes | Opaque id of created process |
-| `has_nested_include` | yes | boolean |
-
-**Answers:** template → activation path; supports the template-sharing loop
-(GROWTH-007) without exposing template body text.
-
 ## Mapping to early marketing questions
 
 | Early metric ([marketing-plan.md](./marketing-plan.md#early-metrics)) | Primary events |
@@ -270,7 +236,6 @@ Signed-in user imports a template into their library.
 | Return usage | `run_started_again` |
 | Processes per active user | count of `process_created` per `user_id` |
 | Nested includes created | count of `process_included` |
-| Template categories that attract signups | `template_viewed` / `template_imported` by `template_category`, joined to signup attribution |
 | Core question: which hobby understands Reckoner | Cohort by `hobby_wedge` through activation events above |
 
 Weekly activation board (definitions, filters, SQL sketches):  

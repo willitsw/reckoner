@@ -33,6 +33,5 @@ differences welcome — especially anything that belongs on every list vs only
 for certain bikes.
 
 I’m building **Reckoner** — reusable hobby checklists for tune-ups and prep
-routines like this. Import this tune-up:
-[/t/cycling/bike-tune-up](/t/cycling/bike-tune-up)
-· Early access: [/early-access](/early-access)
+routines like this. If you want early access, join here:
+[/early-access](/early-access)

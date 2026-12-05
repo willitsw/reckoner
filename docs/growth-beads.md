@@ -34,8 +34,6 @@ auth gates, privacy rules, and mapping to early marketing questions).
 - `run_step_checked`
 - `run_completed`
 - `run_started_again`
-- `template_viewed`
-- `template_imported`
 
 **Acceptance criteria:**
 
@@ -233,8 +231,9 @@ additions/corrections. Index: [`community-posts/README.md`](./community-posts/RE
 
 **Decision (implemented):** Importable starter content via `seedLaunchTemplates` /
 `src/dev/launch-templates.ts` — real editable `Process` rows through the process
-port. Opt-in only (not auto-seeded for new accounts). No marketplace yet
-(GROWTH-007). See `src/dev/README.md`.
+port. Opt-in only (not auto-seeded for new accounts). Starter content is seeded into
+the user's own private library; there is no public marketplace or shared
+template page. See `src/dev/README.md`.
 
 ### GROWTH-005: Plan the community-posting checklist
 
@@ -248,7 +247,7 @@ port. Opt-in only (not auto-seeded for new accounts). No marketplace yet
 
 - List target communities by hobby wedge.
 - Record each community's self-promotion rules.
-- Draft a useful-template-first post for each wedge.
+- Draft a useful-checklist-first post for each wedge.
 - Track where each post was shared and what response it received.
 
 **Acceptance criteria:**
@@ -279,28 +278,22 @@ port. Opt-in only (not auto-seeded for new accounts). No marketplace yet
 - Notes avoid collecting sensitive personal data.
 - Findings can be grouped by hobby wedge.
 
-### GROWTH-007: Design the template-sharing loop
+### GROWTH-007: Design the template-sharing loop — CANCELLED
 
-**Goal:** Turn useful processes into acquisition assets.
+**Status:** Cancelled / superseded by the private-first product decision.
 
-**Design:** [`template-sharing.md`](./template-sharing.md) (bead
-`reckoner-8dw.13`).
+**Why:** Reckoner works like Obsidian: each user has a private collection of
+processes. There are no public process pages, public discovery, public template
+slugs, publish action, or "import from a public page" acquisition loop. The
+original design doc (`template-sharing.md`, bead `reckoner-8dw.13`) was removed.
 
-**Scope:**
+**Planned instead (design TBD):** direct sharing with specific people and
+collaboration on a single process or item. Not designed or scheduled; file a new
+bead when the design starts.
 
-- Define what a public shared process page should show.
-- Define how a visitor copies/imports a template.
-- Decide how creator attribution works.
-- Decide which process fields are public and which stay private.
-
-**Acceptance criteria:**
-
-- Shared templates can be viewed without exposing private user content.
-- Importing a template is measurable by `template_imported`.
-- The loop supports community posts and search-friendly pages.
-
-**Implementation follow-ons** (see design doc): `reckoner-8dw.14` SharedTemplate
-port + memory adapter; `reckoner-8dw.15` public snapshot schema/RLS;
-`reckoner-8dw.16` official seed slugs; `reckoner-8dw.17` public `/t/...` page +
-`template_viewed`; `reckoner-8dw.18` import + `template_imported`;
-`reckoner-8dw.19` in-app publish confirmation UI.
+**Cancelled follow-ons** (ids kept for traceability): `reckoner-8dw.13` design
+doc; `reckoner-8dw.14` SharedTemplate port + memory adapter; `reckoner-8dw.15`
+public snapshot schema/RLS; `reckoner-8dw.16` official seed slugs;
+`reckoner-8dw.17` public `/t/...` page; `reckoner-8dw.18` import flow;
+`reckoner-8dw.19` in-app publish confirmation UI. The `template_viewed` and
+`template_imported` events were dropped with them.

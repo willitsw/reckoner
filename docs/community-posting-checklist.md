@@ -15,8 +15,8 @@ Related: [`marketing-plan.md`](./marketing-plan.md),
    or a concrete question about one. Do not lead with “try my app.”
 2. **Ask before you pitch.** Invite additions, corrections, and “I never pack
    that” notes. Discussion is the product research.
-3. **Soft mention only.** One short Reckoner paragraph + public `/t/...`
-   template link (fallback `/early-access`) after the useful content. No hard
+3. **Soft mention only.** One short Reckoner paragraph + `/early-access`
+   link after the useful content. No hard
    sell, no repeated bumps.
 4. **Check rules every time.** Self-promo policies change. Verify the community’s
    current rules the day you post; do not rely on this doc’s last known notes.
@@ -39,9 +39,9 @@ Copy this per community before hitting submit:
       community-specific edit of one).
 - [ ] Optional demo attached or linked only where media/self-promo rules allow —
       see [`demo-asset.md`](./demo-asset.md) (nesting storyboard).
-- [ ] Primary CTA is the public `/t/{category}/{slug}` template URL from
-      [`community-posts/`](./community-posts/); `/early-access` is secondary.
-- [ ] Early-access / template URLs use UTM (or equivalent) so `METRICS-004` can
+- [ ] The only CTA is `/early-access` (see
+      [`community-posts/`](./community-posts/)).
+- [ ] The early-access URL uses UTM (or equivalent) so `METRICS-004` can
       attribute the channel and hobby wedge.
 - [ ] Tone matches the venue (technical vs casual; no “productivity app” framing).
 - [ ] You are prepared to reply helpfully for at least 24–48 hours.
@@ -97,7 +97,7 @@ Use only when doubling down on a clear “I need this” signal from early metri
 | Makers / workshop | Local maker spaces, Discord | Adapt printer or pack-out pattern |
 | Other gear-heavy hobbies | Niche forums only | Do not spray generic “checklist app” posts |
 
-## Useful-template-first posting pattern
+## Useful-checklist-first posting pattern
 
 Canonical shape (already used in the three drafts):
 
@@ -150,7 +150,7 @@ After each post (or weekly for a wedge), summarize into durable notes — feed
 
 | Signal in comments | Treat as |
 | --- | --- |
-| “I’d add X / never pack Y” | Template content improvement; seed library edits |
+| “I’d add X / never pack Y” | Checklist content improvement; launch starter content edits |
 | Confusion about nesting | Messaging or onboarding gap; demo beat may be unclear |
 | “I already use Notes / paper” | Differentiator messaging; when reuse/nesting matters |
 | Requests for camping, climbing, etc. | Wedge expansion evidence — do not chase until activation is clear |
