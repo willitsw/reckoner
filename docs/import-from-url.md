@@ -179,6 +179,77 @@ machinery** and keeps the device as the only writer.
 - Cap count and bytes per import; verify content-type by sniffing, not by
   extension; set a size ceiling.
 
+## If sharing is never public
+
+A variant worth costing explicitly: processes are **always private or shared
+with named people**, never world-readable, and media lives only in the existing
+private bucket. (Not legal advice — this records the engineering consequences
+and what still needs counsel input.)
+
+This genuinely narrows the exposure. It takes public display and distribution
+off the table, removes the traffic-diversion harm that publishers actually
+object to in recipe aggregators, and removes the realistic discovery path
+(nobody finds their photo on a site that has no pages). It also makes "the user
+made this copy, we stored it at their direction" an available framing — but
+only if the architecture backs that up.
+
+What it does **not** change:
+
+| Still open | Why privacy does not cure it |
+| --- | --- |
+| The copy itself | Storing a full-resolution photo is reproduction whether or not anyone else can see it. US law has no general private-use exception; fair use is a defense decided after a claim, not a rule. |
+| Site terms of service | Most recipe sites' terms prohibit automated access and copying regardless of what we do with the result, and that claim runs against **us**, not the user. In *hiQ v. LinkedIn* the scraper won the CFAA question for public data in the Ninth Circuit and then lost on contract: anti-scraping clauses in a user agreement were held enforceable, ending in a $500k consent judgment and permanent injunction ([Morgan Lewis](https://www.morganlewis.com/blogs/sourcingatmorganlewis/2022/12/linkedin-v-hiq-landmark-data-scraping-suit-provides-guidance-to-data-scrapers-and-web-operators)). That was a commercial scraper at scale, but the theory does not depend on volume. |
+| robots.txt / bot-protection posture | Unchanged. Still no bypass. |
+| Instruction text | A bare ingredient list is facts, but descriptive step text and headnotes can carry protectable expression. Private copying makes this unlikely to surface, not lawful by definition. |
+
+### Who makes the copy is the lever
+
+| Variant | Posture |
+| --- | --- |
+| Server fetches the image and writes it to our bucket | Weakest: we made the copy. |
+| **Server returns image URLs; the device fetches and uploads through the normal capture path** | **Best available**: the copy is user-initiated and user-stored. Also the simpler engineering path, since `storagePath` already expects a local file. |
+| Store no bytes; keep the source URL and let users attach their own photos | Clearest, weakest product. |
+
+### Invariants that preserve the posture
+
+These are easy to break by accident later:
+
+- **No cross-user dedupe or shared cache of imported content.** Hashing bytes
+  to store one copy for many users converts N user copies into one service copy
+  served to many — exactly the fact pattern the framing above depends on
+  avoiding. Caching must be per-user or short-lived retry only (this corrects
+  the "cache by normalized URL" line under [Safety](#safety-and-abuse-server-side)).
+- **"Private" must mean authenticated, not unguessable.** Unlisted links get
+  posted, indexed, and scraped, so they are functionally public. Sharing with
+  named people has to be an authenticated grant with short-TTL signed URLs, not
+  permanent object URLs.
+- **No public read path for imported media, ever.** Already structurally true:
+  the `media` bucket is created with `public = false`, objects live under
+  `{owner_id}/{id}`, and RLS matches the first path segment to `auth.uid()`
+  (`supabase/migrations/20260912122618_init_data_model.sql`). The
+  collaborator-policy comment there anticipates named sharing without moving
+  files, so this costs nothing new.
+
+### Still needed even in a fully private product
+
+- If users can share with other users, we host material at their direction, so
+  DMCA §512(c) safe harbor becomes worth having: designate an agent with the
+  Copyright Office, publish the contact in-product, and **renew every three
+  years or the designation expires**
+  ([37 CFR 201.38](https://www.ecfr.gov/current/title-37/chapter-II/subchapter-A/part-201/section-201.38)).
+- A takedown path plus per-asset provenance, so a publisher's request can be
+  honored quickly instead of argued about.
+
+### The cost is growth, not engineering
+
+Going fully private removes the acquisition loop the repo is currently built
+around: `/t/{category}/{slug}`, the community posts, search-friendly pages, and
+the `template_viewed` / `template_imported` funnel. A middle path keeps public
+pages for **Reckoner-authored or user-authored-from-scratch** processes while
+barring URL-imported ones from publishing — one flag set at import, checked at
+publish. That keeps both the loop and the clean import posture, at the cost of
+an invariant to enforce (D12).
+
 ## Pages that fight back
 
 | Obstacle | Effect on Tier 1 | Effect on Tier 2/3 | Policy |
@@ -212,7 +283,9 @@ Fetching a user-supplied URL from our infrastructure is an SSRF surface:
 - Treat page text reaching Tier 3 as **untrusted input to the LLM** (a page can
   contain "ignore previous instructions"). Constrain output to a schema, never
   let extraction output trigger tool calls or writes directly.
-- Per-user rate limits and quotas; cache by normalized URL to collapse repeats.
+- Per-user rate limits and quotas. Cache by normalized URL to collapse
+  repeats — but **per user**, not globally, if the private-only posture below
+  is adopted (D11).
 
 ## UX: review before save
 
@@ -332,11 +405,13 @@ infrastructure, and it de-risks every later phase.
 | D3 | Provenance storage: new `Process.sourceUrl` / `sourceSiteName` columns vs notes text | Schema migration + RLS + PowerSync schema vs lossy text | Add explicit columns — attribution should be structured, not prose |
 | D4 | Sections → heading steps vs nested child processes | Changes draft shape and the nesting story | Heading steps in P0/P1; nested children once there is a signal users want them |
 | D5 | Ingredients/supplies representation (option 1/2/3 above) | Determines whether recipes feel first-class | Option 1 (checkable steps, nested when long) |
-| D6 | Legal posture on importing third-party text and images | Gates images entirely, and gates any interaction with publishing | Private-only, attributed, never auto-publishable; get counsel input before any public surface |
+| D6 | Legal posture on importing third-party text and images | Gates images entirely, and gates any interaction with publishing | Private-only, attributed, never auto-publishable, **and let the device fetch the bytes** (see [If sharing is never public](#if-sharing-is-never-public)). Residual risk is site terms of service, which privacy does not cure — worth a short counsel conversation before launch |
 | D7 | Analytics: may import events carry an allowlisted source domain? | Taxonomy forbids user-typed URLs today | Ship without domain; revisit with an explicit allowlist if the metric proves necessary |
 | D8 | Quota / entitlement: is URL import free, metered, or paid? | Cost control for Tier 3 | Free with a low per-day cap in beta; revisit with `EntitlementPort` (meters are deliberately TBD) |
 | D9 | Failure UX: silent paste fallback vs an explicit "this site blocks us" message | Trust and support load | Explicit and honest |
 | D10 | Scope of the first corpus (which 20–30 sites must work) | Makes "does it work?" measurable instead of vibes | Pick from the launch wedges: photography, cycling, 3d_printing, plus 10 mainstream recipe sites |
+| D11 | Is the extraction/media cache per-user or shared across users? | A shared cache undercuts the "user made the copy" posture; a per-user cache costs more fetches | Per-user, with short-lived retry caching only |
+| D12 | Does the public `/t/{category}/{slug}` loop survive, and are imported processes barred from publishing? | Couples the legal posture to the entire growth plan | Keep the loop for authored content; set a flag at import and block publish for imported processes |
 
 ## Non-goals (v1)
 
@@ -345,6 +420,7 @@ infrastructure, and it de-risks every later phase.
 - Importing a whole site or a listicle as many processes at once
 - Re-fetching to keep an imported process in sync with its source
 - Publishing imported third-party content through the `/t/{category}/{slug}` loop
+- Unlisted/secret-link sharing as a substitute for authenticated access
 - A new domain concept for ingredients, quantities, or timers
 
 ## Proposed beads
