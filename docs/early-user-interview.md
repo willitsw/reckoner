@@ -1,5 +1,7 @@
 # Early-user interview script
 
+Audience: marketing/growth work only; agents can skip unless the task is growth.
+
 GROWTH-006: learn why activated users did or did not come back.
 
 Use this after someone has created at least one process (ideally after they had

@@ -12,6 +12,7 @@ and [`analytics-privacy.md`](./analytics-privacy.md). Product code stays on
 
 In-repo helpers: [`src/domain/activation-dashboard.ts`](../src/domain/activation-dashboard.ts)
 (`buildActivationFunnelReport`). Tests: `tests/activation-dashboard.test.ts`.
+The helper is used only by that test; no app code calls it.
 
 ## Metric definitions
 
@@ -223,5 +224,5 @@ FROM flags;
 - Privacy / consent: [`analytics-privacy.md`](./analytics-privacy.md)
 - Growth attribution: `src/modules/analytics/growth-attribution.ts`,
   `src/domain/growth-attribution.ts`
-- Activation instrumentation (when merged): `src/modules/analytics/activation.ts`
-- Beads: METRICS-005 / `reckoner-8dw.5`
+- Activation instrumentation: `src/modules/analytics/activation.ts`
+- Beads: METRICS-005 / `reckoner-8dw.5` (closed)

@@ -4,8 +4,10 @@ Two harnesses cover the same smoke paths:
 
 | Harness | Target | Entry |
 |---------|--------|-------|
-| Playwright | Expo web | `e2e/web/` |
-| Maestro | iOS / Android | `e2e/maestro/` |
+| Playwright | Expo web | `e2e/web/` (specs: `*.spec.ts`) |
+| Maestro | iOS / Android | `e2e/maestro/` (flows: `*.yaml`, shared steps in `flows/`) |
+
+The spec and flow lists are the directory contents; the sections below name the ones that need explanation. Feature-to-spec mapping: [`docs/feature-map.md`](../docs/feature-map.md).
 
 Playwright assumes **memory** auth (it clears `EXPO_PUBLIC_SUPABASE_*` when starting Expo web). Maestro uses the demo Supabase user on a normal device build, or memory auth if you built with `npm run ios:maestro`.
 
@@ -45,7 +47,7 @@ Default app id is `com.reckoner.app`. Entry flow: `e2e/maestro/smoke.yaml` (shar
 
 ## Definition audio (skipped)
 
-Maestro/Playwright smoke for record/attach is skipped: Expo AV recording needs a real mic and cannot be stubbed in the current harness. Editor testIDs: `process-attach-audio`, `process-record-audio`, `process-audio`, `step-attach-audio-*`, `step-record-audio-*`, `step-audio-*`, plus shared `media-row-*` / `media-caption-*` / `media-remove-*`.
+Maestro/Playwright smoke for record/attach is skipped: `expo-audio` recording needs a real mic and cannot be stubbed in the current harness. Editor testIDs: `process-attach-audio`, `process-record-audio`, `process-audio`, `step-attach-audio-*`, `step-record-audio-*`, `step-audio-*`, plus shared `media-row-*` / `media-caption-*` / `media-remove-*`.
 
 Run-screen playback (read-only): `run-process-audio`, `run-step-audio-*`, `media-play-*`. Playback URI resolution is covered by `tests/definition-audio-playback.test.ts`.
 
@@ -110,7 +112,7 @@ Walked against shared Expo Router screens (same UI package). Intentional platfor
 | 3 | Live nested include | Yes | Yes | Include + nested-run E2E. |
 | 4 | Run / resume / Done | Yes | Yes | Smoke + nested-run. |
 | 5 | Definition images / notes / audio | Yes | Yes | Web: Add image (+ audio attach/record where platform allows). iOS: Add image + Camera. Audio E2E skipped (mic). |
-| 6 | Offline + sync | Partial | Primary | Web weaker by design (see `.plans/architecture.md`). Not E2E-automated here. |
+| 6 | Offline + sync | Partial | Primary | Web weaker by design (maintainers' local `.plans/architecture.md`, not in clones; use `bd show reckoner-jt4`). Not E2E-automated here. |
 | 7 | Face ID / biometrics | N/A | Yes | Account shows unavailable on web; toggle only when hardware available. |
 | 8 | Same account library | Infra | Infra | Needs real Supabase + PowerSync; not memory-E2E. |
 | 9 | Freemium shell | Yes | Yes | Account plan field; entitlement helper. |
@@ -121,7 +123,7 @@ These stay out of the green CI harness (device, OS, or cloud dependent). Follow-
 
 | Gap | Why not E2E here | Tracking |
 |-----|------------------|----------|
-| Definition **audio** E2E | Mic/AV cannot be stubbed in CI; UI + testIDs exist (see “Definition audio” above) | `reckoner-ws6` / play-on-run `reckoner-xer` |
+| Definition **audio** E2E | Mic cannot be stubbed in CI; UI + testIDs exist (see “Definition audio” above) | `reckoner-ws6` / play-on-run `reckoner-xer` |
 | True offline / sync / cross-device | Requires Supabase + PowerSync + network control | `reckoner-z1f` |
 | Face ID unlock path | Needs enrolled biometrics on a device; lock toggle testIDs exist (`account-lock-toggle`) but unlock path is device-only | `reckoner-jt4.1` |
 | Native camera capture | Simulator/CI has no reliable camera; Camera control is iOS-only | intentional; not a web gap |

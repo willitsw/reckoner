@@ -1,6 +1,8 @@
 # Growth and metrics beads
 
-This document captures actionable growth work as small, backlog-ready beads. The
+Status: epic `reckoner-8dw` is closed and this document is historical. Do not treat it as a backlog; see `bd show reckoner-8dw`.
+
+This document captured actionable growth work as small beads. The
 metric-tracking beads should follow the repo architecture rule: product code
 depends on a tracking port, and analytics vendors live behind adapters at the
 edge.
