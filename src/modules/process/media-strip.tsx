@@ -112,9 +112,12 @@ export function MediaStrip({
     }
   }, [processId, stepId]);
 
+  // Re-poll when definition media changes (e.g. after queue drain attaches
+  // uploaded rows) so pending badges clear. `assets` is intentional.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: assets triggers pending refresh after upload
   useEffect(() => {
     void refreshPending();
-  }, [refreshPending]);
+  }, [refreshPending, assets]);
 
   async function run(action: () => Promise<void>) {
     if (busy || disabled) return;
@@ -279,10 +282,12 @@ function MediaRow({
   const [caption, setCaption] = useState(asset.caption);
   const captionRef = useRef(caption);
   captionRef.current = caption;
+  // Reset local caption when switching to a different asset row.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: asset.id resets draft caption on row reuse
   useEffect(() => {
     setCaption(asset.caption);
     captionRef.current = asset.caption;
-  }, [asset.caption]);
+  }, [asset.caption, asset.id]);
 
   return (
     <View
