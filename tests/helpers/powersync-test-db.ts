@@ -1,9 +1,8 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-
-import { PowerSyncDatabase } from '@powersync/node';
 import type { CommonPowerSyncDatabase } from '@powersync/common';
+import { PowerSyncDatabase } from '@powersync/node';
 
 import { createPowerSyncProcessRepository } from '../../src/adapters/powersync/process-repository';
 import { createPowerSyncRunRepository } from '../../src/adapters/powersync/run-repository';

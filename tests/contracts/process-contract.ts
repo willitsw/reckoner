@@ -123,7 +123,8 @@ export function registerProcessRepositoryContract(
       assert.equal(heading.optional, false);
 
       await assert.rejects(
-        () => repo.createStep({ processId: process.id, body: 'Note', kind: 'note', optional: true }),
+        () =>
+          repo.createStep({ processId: process.id, body: 'Note', kind: 'note', optional: true }),
         /action/,
       );
       await assert.rejects(

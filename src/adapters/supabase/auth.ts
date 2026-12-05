@@ -2,8 +2,8 @@ import type { AuthChangeEvent, Session, SupabaseClient } from '@supabase/supabas
 
 import { isUnreachableAuthError, mapAuthError } from '@/src/adapters/supabase/map-auth-error';
 import {
-  completeNativeAppleSignIn,
   type AppleNativeAuth,
+  completeNativeAppleSignIn,
 } from '@/src/adapters/supabase/native-apple-sign-in';
 import type {
   AuthCallbackResult,
@@ -60,7 +60,8 @@ function defaultWebBrowser(): AuthWebBrowser {
 
 function defaultAppleAuth(): AppleNativeAuth {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const AppleAuthentication = require('expo-apple-authentication') as typeof import('expo-apple-authentication');
+  const AppleAuthentication =
+    require('expo-apple-authentication') as typeof import('expo-apple-authentication');
   return {
     isAvailableAsync: () => AppleAuthentication.isAvailableAsync(),
     async signInAsync({ nonce }) {

@@ -10,11 +10,9 @@ function newAnonymousId(): string {
  * Stable opaque pre-auth id for landing funnel joins. Injectable storage so
  * Node tests never load AsyncStorage.
  */
-export async function getOrCreateAnonymousId(
-  storage: GrowthAttributionStorage,
-): Promise<string> {
+export async function getOrCreateAnonymousId(storage: GrowthAttributionStorage): Promise<string> {
   const existing = await storage.getItem(ANON_KEY);
-  if (existing && existing.trim()) return existing.trim();
+  if (existing?.trim()) return existing.trim();
   const id = newAnonymousId();
   await storage.setItem(ANON_KEY, id);
   return id;

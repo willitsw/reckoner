@@ -3,14 +3,13 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-
+import { createJsonlEarlyAccessSignupAdapter } from '../scripts/lib/early-access-jsonl';
 import { createMemoryEarlyAccessSignupAdapter } from '../src/adapters/memory/early-access-signup';
 import {
   normalizeEarlyAccessAttribution,
   parseEarlyAccessSignupBody,
 } from '../src/domain/early-access';
 import type { EarlyAccessSignupPort } from '../src/ports/early-access-signup';
-import { createJsonlEarlyAccessSignupAdapter } from '../scripts/lib/early-access-jsonl';
 
 describe('EarlyAccessSignupPort submission storage', () => {
   it('stores email, hobby, checklist, and attribution on submit', async () => {

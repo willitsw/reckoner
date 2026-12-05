@@ -14,6 +14,7 @@
 <!-- Rows from docs/verification.md that apply. Mark what you could not run (Docker, simulator). -->
 
 - [ ] `npm run typecheck`
+- [ ] `npm run lint`
 - [ ] `npm run docs:check`
 - [ ] `npm test`
 - [ ] `npm run test:db` (if `supabase/` changed)

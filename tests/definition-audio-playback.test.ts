@@ -4,10 +4,10 @@ import { describe, it } from 'node:test';
 import type { MediaAsset } from '../src/domain/types';
 import { definitionAudioPlaybackUri } from '../src/modules/process/definition-audio-playback';
 import {
-  playDefinitionAudio,
   type DefinitionAudioPlayer,
   type DefinitionAudioStatus,
   type DefinitionAudioSurface,
+  playDefinitionAudio,
 } from '../src/modules/process/play-definition-audio';
 import { definitionAudio } from '../src/modules/process/split-definition-media';
 
@@ -94,10 +94,7 @@ describe('definitionAudioPlaybackUri', () => {
   });
 });
 
-function fakeAudioSurface(options?: {
-  pauseError?: Error;
-  releaseError?: Error;
-}): {
+function fakeAudioSurface(options?: { pauseError?: Error; releaseError?: Error }): {
   audio: DefinitionAudioSurface;
   modes: Array<{ allowsRecording: boolean; playsInSilentMode: boolean }>;
   player: DefinitionAudioPlayer & {

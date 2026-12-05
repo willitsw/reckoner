@@ -3,11 +3,11 @@ import { describe, it } from 'node:test';
 
 import { createMemoryLibrary } from '../src/adapters/memory/process-repository';
 import {
-  MEDIA_BUCKET,
   createSupabaseMediaRepository,
-  readLocalMediaFile,
+  MEDIA_BUCKET,
   type MediaAssetsStore,
   type MediaStorageClient,
+  readLocalMediaFile,
 } from '../src/adapters/supabase/media-repository';
 import type { MediaAsset, MediaId, ProcessId, StepId } from '../src/domain/types';
 
@@ -63,9 +63,7 @@ function createFakeMediaAssetsStore(): MediaAssetsStore & { rows: Map<MediaId, M
     async listForStep(processId: ProcessId, stepId: StepId | null) {
       return [...rows.values()].filter(
         (asset) =>
-          asset.processId === processId &&
-          asset.stepId === stepId &&
-          asset.deletedAt === null,
+          asset.processId === processId && asset.stepId === stepId && asset.deletedAt === null,
       );
     },
     async update(id, patch) {

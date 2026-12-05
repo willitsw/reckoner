@@ -7,11 +7,8 @@
  * Definitions: docs/activation-dashboard.md
  */
 
-import type {
-  AnalyticsIdentifyTraits,
-  AnalyticsProperties,
-} from '@/src/ports/analytics';
 import { HOBBY_WEDGES, type HobbyWedge } from '@/src/domain/growth-attribution';
+import type { AnalyticsIdentifyTraits, AnalyticsProperties } from '@/src/ports/analytics';
 
 export type ActivationLedgerEvent = {
   name: string;
@@ -97,11 +94,7 @@ function normalizeChannel(value: string | null | undefined): string {
   return asString(value) ?? 'unknown';
 }
 
-function matchesFilter(
-  hobby: string,
-  channel: string,
-  filter: ActivationDashboardFilter,
-): boolean {
+function matchesFilter(hobby: string, channel: string, filter: ActivationDashboardFilter): boolean {
   const hobbyFilter = filter.hobbyWedge ?? 'all';
   const channelFilter = filter.channel ?? 'all';
   if (hobbyFilter !== 'all' && hobby !== hobbyFilter) return false;
@@ -151,8 +144,7 @@ export function groupLandingSignupsBySourceHobby(
   for (const event of events) {
     if (event.name !== 'landing_signup_completed') continue;
     const channel = normalizeChannel(
-      propString(event.properties, 'channel') ??
-        propString(event.properties, 'utm_source'),
+      propString(event.properties, 'channel') ?? propString(event.properties, 'utm_source'),
     );
     const hobbyWedge = normalizeHobby(propString(event.properties, 'hobby_wedge'));
     if (!matchesFilter(hobbyWedge, channel, filter)) continue;
@@ -228,38 +220,22 @@ export function buildActivationFunnelReport(
     filter,
   );
   const runOpenedUsers = distinctUsersForEvent(events, 'run_opened', traitsByUser, filter);
-  const runCompletedUsers = distinctUsersForEvent(
-    events,
-    'run_completed',
-    traitsByUser,
-    filter,
-  );
-  const repeatedRunUsers = distinctUsersForEvent(
-    events,
-    'run_started_again',
-    traitsByUser,
-    filter,
-  );
+  const runCompletedUsers = distinctUsersForEvent(events, 'run_completed', traitsByUser, filter);
+  const repeatedRunUsers = distinctUsersForEvent(events, 'run_started_again', traitsByUser, filter);
   const nestedIncludeUsers = distinctUsersForEvent(
     events,
     'process_included',
     traitsByUser,
     filter,
   );
-  const nestedIncludeEvents = countEvents(
-    events,
-    'process_included',
-    traitsByUser,
-    filter,
-  );
+  const nestedIncludeEvents = countEvents(events, 'process_included', traitsByUser, filter);
 
   // Person-level signup → process via anonymous_id on identify.
   const signupAnonymousIds = new Set<string>();
   for (const event of events) {
     if (event.name !== 'landing_signup_completed') continue;
     const channel = normalizeChannel(
-      propString(event.properties, 'channel') ??
-        propString(event.properties, 'utm_source'),
+      propString(event.properties, 'channel') ?? propString(event.properties, 'utm_source'),
     );
     const hobbyWedge = normalizeHobby(propString(event.properties, 'hobby_wedge'));
     if (!matchesFilter(hobbyWedge, channel, filter)) continue;

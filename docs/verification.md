@@ -5,7 +5,8 @@ Pick the row for what you touched; run everything in that row. CI (`.github/work
 | You changed | Run | Also |
 |-------------|-----|------|
 | Markdown, doc paths | `npm run docs:check` | |
-| `src/domain`, `src/ports`, `src/modules`, `src/adapters/memory`, `src/di` | `npm run typecheck && npm test` | Port behavior goes in `tests/` via memory adapters (see `AGENTS.md` Testing) |
+| Lint / format only | `npm run lint` | `npm run lint:fix` to apply |
+| `src/domain`, `src/ports`, `src/modules`, `src/adapters/memory`, `src/di` | `npm run static && npm test` | Port behavior goes in `tests/` via memory adapters (see `AGENTS.md` Testing) |
 | `src/adapters/powersync`, `src/adapters/supabase` | `npm run typecheck && npm test` | Contract tests in `tests/contracts/` run PowerSync against `@powersync/node`; real Supabase is not exercised |
 | `supabase/migrations`, `supabase/tests` | `npm run test:db` | Needs Docker. Also `npm test` if a port or adapter shape changed |
 | `app/` screens, `testID`s, shared UI | `npm run typecheck && npm test && npm run test:e2e:web` | Keep `testID`s in sync with `e2e/maestro/` flows |
@@ -24,11 +25,11 @@ Pick the row for what you touched; run everything in that row. CI (`.github/work
 | `npm run test:db` | No | Needs Docker (absent on the base VM). Leave to CI |
 | `npm run test:e2e:maestro` | No | Needs Maestro CLI and an iOS simulator/device. Not run in CI either |
 
-There is no lint or formatter step; `tsc` is the only static check.
+Static checks: `npm run typecheck` (tsc), `npm run lint` (Biome lint+format), `npm run docs:check`. Combined: `npm run static`.
 
 ## Supabase CLI pin
 
-The CLI is pinned to 2.75.0 (`package.json`, `tests.yml`). `.agents/skills/supabase` mentions `supabase db query` (>= 2.79.0) and `db advisors` (>= 2.81.3), which this pin does not have. There is no Claude Code MCP config; `.cursor/mcp.json` is Cursor-only.
+The CLI is pinned to 3.5.0 (`package.json`, `tests.yml`), which covers skill-documented commands like `db query` / `db advisors`. There is no Claude Code MCP config; `.cursor/mcp.json` is Cursor-only.
 
 ## Beads (`bd`) on a fresh VM
 

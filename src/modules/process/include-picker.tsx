@@ -1,17 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  FlatList,
-  Modal,
-  Pressable,
-  StyleSheet,
-  TextInput,
-  View,
-} from 'react-native';
+import { FlatList, Modal, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Text } from '@/components/Themed';
-import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
+import Colors from '@/constants/Colors';
 import { getContainer } from '@/src/di/container';
 import { processTitle } from '@/src/domain/process-title';
 import type { Process, ProcessId } from '@/src/domain/types';
@@ -68,11 +61,7 @@ export function IncludePicker({
   }
 
   return (
-    <Modal
-      testID="include-picker"
-      visible
-      animationType="slide"
-      onRequestClose={onClose}>
+    <Modal testID="include-picker" visible animationType="slide" onRequestClose={onClose}>
       <View
         style={[
           styles.screen,
@@ -81,7 +70,8 @@ export function IncludePicker({
             paddingTop: insets.top + 12,
             paddingBottom: insets.bottom + 12,
           },
-        ]}>
+        ]}
+      >
         <View style={styles.header}>
           <Text style={[styles.title, { color: colors.text }]}>Include a process</Text>
           <Pressable testID="include-picker-cancel" onPress={onClose} disabled={busy}>
@@ -115,7 +105,8 @@ export function IncludePicker({
               borderColor: colors.border,
               opacity: pressed || busy ? 0.7 : 1,
             },
-          ]}>
+          ]}
+        >
           <Text style={[styles.rowTitle, { color: colors.tint }]}>New process</Text>
         </Pressable>
 
@@ -143,8 +134,11 @@ export function IncludePicker({
                   borderColor: colors.border,
                   opacity: pressed || busy ? 0.7 : 1,
                 },
-              ]}>
-              <Text style={[styles.rowTitle, { color: colors.text }]}>{processTitle(item.title)}</Text>
+              ]}
+            >
+              <Text style={[styles.rowTitle, { color: colors.text }]}>
+                {processTitle(item.title)}
+              </Text>
               {item.archivedAt ? (
                 <Text style={[styles.meta, { color: colors.textSecondary }]}>Archived</Text>
               ) : null}

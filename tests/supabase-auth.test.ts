@@ -2,10 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import {
-  createSupabaseAuthAdapter,
-  type AuthLinking,
-  type AuthPlatform,
   type AuthWebBrowser,
+  createSupabaseAuthAdapter,
   type SupabaseAuthAdapterOptions,
 } from '../src/adapters/supabase/auth';
 import type { AuthPort } from '../src/ports/auth';
@@ -49,9 +47,9 @@ type FakeAuthClient = {
       opts?: { redirectTo?: string },
     ) => Promise<{ error: AuthError }>;
     signOut: () => Promise<{ error: AuthError }>;
-    onAuthStateChange: (
-      listener: (event: string, session: FakeSession | null) => void,
-    ) => { data: { subscription: { unsubscribe: () => void } } };
+    onAuthStateChange: (listener: (event: string, session: FakeSession | null) => void) => {
+      data: { subscription: { unsubscribe: () => void } };
+    };
   };
   /** Test spies / control knobs */
   exchangedCodes: string[];
@@ -317,10 +315,7 @@ describe('Supabase AuthPort adapter', () => {
   describe('signInWithProvider', () => {
     it('maps browser cancel to status cancelled without throwing', async () => {
       const client = createFakeClient();
-      const auth = createAuth(
-        client,
-        createTestDeps({ browserResult: { type: 'cancel' } }),
-      );
+      const auth = createAuth(client, createTestDeps({ browserResult: { type: 'cancel' } }));
 
       const result = await auth.signInWithProvider('google');
 
@@ -329,10 +324,7 @@ describe('Supabase AuthPort adapter', () => {
 
     it('maps browser dismiss to status cancelled without throwing', async () => {
       const client = createFakeClient();
-      const auth = createAuth(
-        client,
-        createTestDeps({ browserResult: { type: 'dismiss' } }),
-      );
+      const auth = createAuth(client, createTestDeps({ browserResult: { type: 'dismiss' } }));
 
       const result = await auth.signInWithProvider('apple');
 
@@ -341,10 +333,7 @@ describe('Supabase AuthPort adapter', () => {
 
     it('maps non-success browser results without a URL to error', async () => {
       const client = createFakeClient();
-      const auth = createAuth(
-        client,
-        createTestDeps({ browserResult: { type: 'locked' } }),
-      );
+      const auth = createAuth(client, createTestDeps({ browserResult: { type: 'locked' } }));
 
       const result = await auth.signInWithProvider('google');
 
@@ -369,10 +358,7 @@ describe('Supabase AuthPort adapter', () => {
 
     it('guards Apple on web without attempting the OAuth flow', async () => {
       const client = createFakeClient();
-      const auth = createAuth(
-        client,
-        createTestDeps({ platform: { OS: 'web' } }),
-      );
+      const auth = createAuth(client, createTestDeps({ platform: { OS: 'web' } }));
 
       const result = await auth.signInWithProvider('apple');
 
@@ -387,10 +373,7 @@ describe('Supabase AuthPort adapter', () => {
   describe('consumeAuthCallback and recovery latch', () => {
     it('returns early on web without adopting a session', async () => {
       const client = createFakeClient();
-      const auth = createAuth(
-        client,
-        createTestDeps({ platform: { OS: 'web' } }),
-      );
+      const auth = createAuth(client, createTestDeps({ platform: { OS: 'web' } }));
 
       const result = await auth.consumeAuthCallback(
         'reckoner:///?access_token=a&refresh_token=r&type=recovery',

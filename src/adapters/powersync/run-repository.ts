@@ -111,7 +111,7 @@ export function createPowerSyncRunRepository(
 
   async function requireRun(db: CommonPowerSyncDatabase, runId: RunId): Promise<RunRow> {
     const row = await db.getOptional<RunRow>('SELECT * FROM runs WHERE id = ?', [runId]);
-    if (!row || row.status !== 'in_progress') {
+    if (row?.status !== 'in_progress') {
       throw new Error('That run is no longer in progress.');
     }
     return row;
@@ -172,9 +172,7 @@ export function createPowerSyncRunRepository(
       const rows = await db.getAll<RunCheckRow>(`SELECT * FROM run_checks WHERE run_id = ?`, [
         runId,
       ]);
-      return rows
-        .map(mapCheck)
-        .sort((a, b) => a.occurrencePath.localeCompare(b.occurrencePath));
+      return rows.map(mapCheck).sort((a, b) => a.occurrencePath.localeCompare(b.occurrencePath));
     },
 
     async check(runId, stepId: StepId, occurrencePath: string) {

@@ -19,9 +19,7 @@ export type ExchangeAppleIdToken = (input: {
   nonce: string;
 }) => Promise<{ status: 'signed-in'; session: AuthSession } | { status: 'error'; message: string }>;
 
-export type NativeAppleSignInResult =
-  | SignInWithProviderResult
-  | { status: 'unavailable' };
+export type NativeAppleSignInResult = SignInWithProviderResult | { status: 'unavailable' };
 
 export type NativeAppleSignInDeps = {
   appleAuth: AppleNativeAuth;

@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { Text } from '@/components/Themed';
-import Colors from '@/constants/Colors';
 import { useColorScheme } from '@/components/useColorScheme';
+import Colors from '@/constants/Colors';
 import { getContainer } from '@/src/di/container';
 import type { MediaAsset, ProcessId, StepId } from '@/src/domain/types';
 import { useSession } from '@/src/modules/auth/session-context';
@@ -48,7 +48,8 @@ export function DefinitionMediaView({
             styles.row,
             coverOnly && styles.coverRow,
             { borderColor: colors.border, backgroundColor: colors.background },
-          ]}>
+          ]}
+        >
           <View>
             <Image
               testID={`media-thumb-${asset.id}`}
@@ -63,14 +64,14 @@ export function DefinitionMediaView({
             />
           </View>
           {!coverOnly && asset.caption.trim() ? (
-            <Text style={[styles.readCaption, { color: colors.textSecondary }]}>{asset.caption}</Text>
+            <Text style={[styles.readCaption, { color: colors.textSecondary }]}>
+              {asset.caption}
+            </Text>
           ) : null}
         </View>
       ))}
       {!coverOnly
-        ? pending.map((job) => (
-            <PendingMediaRow key={job.id} job={job} colors={colors} readOnly />
-          ))
+        ? pending.map((job) => <PendingMediaRow key={job.id} job={job} colors={colors} readOnly />)
         : null}
     </View>
   );
@@ -98,10 +99,8 @@ export function MediaStrip({
   const [busy, setBusy] = useState(false);
   const [pending, setPending] = useState<PendingMediaUpload[]>([]);
   const imageAssets = definitionImages(assets);
-  const attachTestId =
-    stepId === null ? 'process-attach-image' : `step-attach-image-${stepId}`;
-  const cameraTestId =
-    stepId === null ? 'process-camera-image' : `step-camera-image-${stepId}`;
+  const attachTestId = stepId === null ? 'process-attach-image' : `step-attach-image-${stepId}`;
+  const cameraTestId = stepId === null ? 'process-camera-image' : `step-camera-image-${stepId}`;
 
   const refreshPending = useCallback(async () => {
     try {
@@ -115,7 +114,7 @@ export function MediaStrip({
 
   useEffect(() => {
     void refreshPending();
-  }, [refreshPending, assets]);
+  }, [refreshPending]);
 
   async function run(action: () => Promise<void>) {
     if (busy || disabled) return;
@@ -155,21 +154,21 @@ export function MediaStrip({
   const empty = imageAssets.length === 0 && pending.length === 0;
 
   return (
-    <View
-      testID={stepId === null ? 'process-media' : `step-media-${stepId}`}
-      style={styles.wrap}>
+    <View testID={stepId === null ? 'process-media' : `step-media-${stepId}`} style={styles.wrap}>
       <View style={styles.header}>
         <Text style={[styles.label, { color: colors.textSecondary }]}>Images</Text>
         <View style={styles.headerActions}>
           <Pressable
             testID={attachTestId}
             disabled={busy || disabled}
-            onPress={() => void attach('library')}>
+            onPress={() => void attach('library')}
+          >
             <Text
               style={{
                 color: busy || disabled ? colors.border : colors.tint,
                 fontWeight: '600',
-              }}>
+              }}
+            >
               Add image
             </Text>
           </Pressable>
@@ -178,12 +177,14 @@ export function MediaStrip({
             <Pressable
               testID={cameraTestId}
               disabled={busy || disabled}
-              onPress={() => void attach('camera')}>
+              onPress={() => void attach('camera')}
+            >
               <Text
                 style={{
                   color: busy || disabled ? colors.border : colors.textSecondary,
                   fontWeight: '600',
-                }}>
+                }}
+              >
                 Camera
               </Text>
             </Pressable>
@@ -206,7 +207,11 @@ export function MediaStrip({
               asset={asset}
               disabled={busy || disabled}
               onUpdate={(patch) =>
-                void run(() => getContainer().media.updateMedia(asset.id, patch).then(() => undefined))
+                void run(() =>
+                  getContainer()
+                    .media.updateMedia(asset.id, patch)
+                    .then(() => undefined),
+                )
               }
               onRemove={() => void run(() => getContainer().media.softDelete(asset.id))}
             />
@@ -229,7 +234,8 @@ function PendingMediaRow({
   return (
     <View
       testID={`media-row-pending-${job.id}`}
-      style={[styles.row, { borderColor: colors.border, backgroundColor: colors.background }]}>
+      style={[styles.row, { borderColor: colors.border, backgroundColor: colors.background }]}
+    >
       <View>
         <Image
           testID={`media-thumb-pending-${job.id}`}
@@ -239,13 +245,18 @@ function PendingMediaRow({
         />
         <Text
           testID={`media-pending-${job.id}`}
-          style={[styles.statusBadge, { color: colors.textSecondary, backgroundColor: colors.surface }]}>
+          style={[
+            styles.statusBadge,
+            { color: colors.textSecondary, backgroundColor: colors.surface },
+          ]}
+        >
           Pending
         </Text>
       </View>
       <View style={styles.meta}>
         <Text style={{ color: colors.textSecondary, fontSize: 14 }}>
-          {job.caption.trim() || (readOnly ? 'Waiting to upload' : 'Saved on this device — uploads when online.')}
+          {job.caption.trim() ||
+            (readOnly ? 'Waiting to upload' : 'Saved on this device — uploads when online.')}
         </Text>
       </View>
     </View>
@@ -271,12 +282,13 @@ function MediaRow({
   useEffect(() => {
     setCaption(asset.caption);
     captionRef.current = asset.caption;
-  }, [asset.caption, asset.id]);
+  }, [asset.caption]);
 
   return (
     <View
       testID={`media-row-${asset.id}`}
-      style={[styles.row, { borderColor: colors.border, backgroundColor: colors.background }]}>
+      style={[styles.row, { borderColor: colors.border, backgroundColor: colors.background }]}
+    >
       <View>
         <Image
           testID={`media-thumb-${asset.id}`}
@@ -311,12 +323,14 @@ function MediaRow({
           <Pressable
             testID={`media-cover-${asset.id}`}
             disabled={disabled || asset.isCover}
-            onPress={() => onUpdate({ isCover: true })}>
+            onPress={() => onUpdate({ isCover: true })}
+          >
             <Text
               style={{
                 color: asset.isCover ? colors.textSecondary : colors.tint,
                 fontWeight: '600',
-              }}>
+              }}
+            >
               {asset.isCover ? 'Cover' : 'Set cover'}
             </Text>
           </Pressable>

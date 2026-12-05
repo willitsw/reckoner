@@ -110,19 +110,31 @@ describe('last-write-wins by updated_at', () => {
 describe('decideLww (pure)', () => {
   it('chooses apply when remote is newer or local is missing', () => {
     assert.equal(
-      decideLww({ localUpdatedAt: '2026-01-01T00:00:00.000Z', remoteUpdatedAt: '2026-01-02T00:00:00.000Z' }),
+      decideLww({
+        localUpdatedAt: '2026-01-01T00:00:00.000Z',
+        remoteUpdatedAt: '2026-01-02T00:00:00.000Z',
+      }),
       'apply',
     );
-    assert.equal(decideLww({ localUpdatedAt: null, remoteUpdatedAt: '2026-01-02T00:00:00.000Z' }), 'apply');
+    assert.equal(
+      decideLww({ localUpdatedAt: null, remoteUpdatedAt: '2026-01-02T00:00:00.000Z' }),
+      'apply',
+    );
   });
 
   it('chooses keep when remote is older or equal', () => {
     assert.equal(
-      decideLww({ localUpdatedAt: '2026-01-02T00:00:00.000Z', remoteUpdatedAt: '2026-01-01T00:00:00.000Z' }),
+      decideLww({
+        localUpdatedAt: '2026-01-02T00:00:00.000Z',
+        remoteUpdatedAt: '2026-01-01T00:00:00.000Z',
+      }),
       'keep',
     );
     assert.equal(
-      decideLww({ localUpdatedAt: '2026-01-02T00:00:00.000Z', remoteUpdatedAt: '2026-01-02T00:00:00.000Z' }),
+      decideLww({
+        localUpdatedAt: '2026-01-02T00:00:00.000Z',
+        remoteUpdatedAt: '2026-01-02T00:00:00.000Z',
+      }),
       'keep',
     );
   });
@@ -203,4 +215,3 @@ describe('step reorder vs process-row LWW', () => {
     assert.equal(after.find((s) => s.id === third.id)!.updatedAt, remoteUpdatedAt);
   });
 });
-
