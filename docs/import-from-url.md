@@ -287,6 +287,102 @@ Fetching a user-supplied URL from our infrastructure is an SSRF surface:
   repeats — but **per user**, not globally, if the private-only posture below
   is adopted (D11).
 
+## Cost model
+
+Tier 3 introduces the **first true per-action variable cost in the product**.
+Everything today is step-function subscription spend (Supabase tier, PowerSync
+tier) where the marginal cost of one more user action is zero. That shift
+matters more than the absolute numbers, which are small.
+
+### Per-import token math
+
+A boilerplate-stripped article is roughly 1,000–3,000 words (~1,300–4,000
+tokens). A structured draft of 10–30 steps is ~600–1,500 output tokens. Raw
+HTML for the same page is ~75k–250k tokens. List prices below are USD per 1M
+tokens, read December 2026 — confirm before budgeting, and note Gemini Flash is
+on an introductory rate that roughly doubles on 1 January 2027
+([tracker](https://aibriefing.io/trackers/api-pricing/)).
+
+| Model class (in / out per 1M) | Cleaned text (3k in, 1k out) | Raw HTML (150k in, 1k out) |
+| --- | --- | --- |
+| Claude Haiku 5.5, GPT-6 Luna ($0.10 / $0.50) | **$0.0008** | ~$0.078 (long-prompt tier) |
+| GPT-5.4 mini ($0.75 / $4.50) | $0.0068 | $0.117 |
+| Gemini 3.8 Flash ($0.75 / $3.75 promo) | $0.006 (→$0.012 in Jan) | $0.117 (→$0.23) |
+| Frontier, e.g. GPT-6.2 Astra ($8 / $40) | $0.064 | $1.24 |
+
+Two things fall out immediately:
+
+1. **Cleaning before the call is worth ~100x**, and it costs CPU rather than
+   tokens. Never send raw HTML. This alone justifies Tier 2's extraction step
+   even when Tier 2 cannot produce a draft on its own.
+2. **Output is priced 5–8x input on every model**, so constrain the response
+   schema and cap `max_tokens`. Avoid reasoning models here — thinking bills as
+   output.
+
+### What it costs at realistic volume
+
+Only pages that fall through Tiers 0–2 reach the LLM. If structured data covers
+most mainstream recipe pages, something like 30–40% of imports reach Tier 3.
+
+| Scenario | LLM calls / month | Haiku-class | mini-class | Frontier |
+| --- | --- | --- | --- | --- |
+| Beta: 200 users × 3 imports, 30% reach Tier 3 | 180 | $0.14 | $1.22 | $11.52 |
+| 1,000 users × 5 imports, 40% reach Tier 3 | 2,000 | $1.60 | $13.50 | $128 |
+| Unbounded abuse: one script, 100k imports | 100,000 | $80 | $675 | $6,400 |
+
+**Normal usage is noise; the tail is the risk.** No plausible organic volume
+makes the token bill material at this product's scale. The bill only becomes
+frightening when something is uncapped, which makes quotas a blast-radius
+control rather than a monetization device.
+
+### Costs that will exceed the token spend
+
+- **The service itself.** An always-on container has a fixed monthly floor that
+  dwarfs token spend at beta volume; per-invocation Edge Functions do not. This
+  is a real input to D1.
+- **Tier 4 headless rendering** — seconds of CPU and hundreds of MB of RAM per
+  page, plausibly 10–100x the token cost per page, and it drives instance
+  sizing. Another reason to defer it.
+- **Image bytes.** Storage is forever and egress recurs; a 10-image import is
+  ~2MB per process. Over a year of active users this likely passes the LLM line.
+- **Support time** when an extraction is confidently wrong.
+
+### Controls, in order of leverage
+
+1. Clean before sending (≈100x).
+2. Keep the tier ladder strict — never call the LLM when Tier 1 succeeded.
+3. Cheap model by default; escalate only on low confidence, and measure whether
+   escalation actually raises the save rate before keeping it.
+4. Hard caps on input truncation and `max_tokens` (per-call ceiling).
+5. Per-user daily quota **and** a global monthly budget with a circuit breaker
+   that degrades to Tiers 1–2 plus paste instead of failing.
+6. Prompt caching for the system prompt/schema (cached input ~10x cheaper).
+7. Batch APIs are 50% off but asynchronous, so they do not fit an interactive
+   import.
+
+### The caching tradeoff, quantified
+
+A **global** cache of extraction results is the obvious cost lever, since
+popular recipes get imported repeatedly — but it is exactly what D11 says to
+avoid, because one shared derived copy served to many users undercuts the
+"user made the copy" posture. The saving it buys is 20–40% of a bill measured
+in single-digit dollars per month. **At this scale the legally cleaner choice
+is also affordable**, so keep the cache per-user and revisit only if Tier 3
+volume ever becomes a real line item.
+
+### Instrumentation
+
+Log per import: tier reached, model, input/output tokens, latency, outcome, and
+whether the user saved the draft. The metric that matters is **cost per
+accepted import**, not cost per call — failed and retried extractions are paid
+for too, so budget roughly 1.3–1.8x the naive per-call price. This is
+server-side ops telemetry, separate from `AnalyticsPort`; the taxonomy's
+no-URL rule governs product analytics, and ops logs should still not retain
+page content beyond debugging need.
+
+Latency is also a cost: Tier 3 adds seconds to a flow where the user is
+watching. Show the draft as it resolves rather than a long spinner.
+
 ## UX: review before save
 
 ```text
@@ -401,13 +497,14 @@ infrastructure, and it de-risks every later phase.
 | # | Decision | Why it blocks | Recommendation |
 | --- | --- | --- | --- |
 | D1 | Where extraction runs: Supabase Edge Function vs a small Node service | Determines libraries, deploy, secrets, ops | Edge Function if Deno-compatible parsing suffices; Node service if we want Readability/Playwright later |
-| D2 | Do we accept an LLM dependency (and its per-import cost) at all? | Decides whether the craft/long-tail half of the feature exists | Yes, but behind Tier 1/2 and gated by quota |
+| D2 | Do we accept an LLM dependency (and its per-import cost) at all? | Decides whether the craft/long-tail half of the feature exists | Yes, behind Tier 1/2 and gated by quota. Cheap-model-class spend is immaterial at beta volume (see [Cost model](#cost-model)); the dependency to weigh is vendor risk and quality, not price |
 | D3 | Provenance storage: new `Process.sourceUrl` / `sourceSiteName` columns vs notes text | Schema migration + RLS + PowerSync schema vs lossy text | Add explicit columns — attribution should be structured, not prose |
 | D4 | Sections → heading steps vs nested child processes | Changes draft shape and the nesting story | Heading steps in P0/P1; nested children once there is a signal users want them |
 | D5 | Ingredients/supplies representation (option 1/2/3 above) | Determines whether recipes feel first-class | Option 1 (checkable steps, nested when long) |
 | D6 | Legal posture on importing third-party text and images | Gates images entirely, and gates any interaction with publishing | Private-only, attributed, never auto-publishable, **and let the device fetch the bytes** (see [If sharing is never public](#if-sharing-is-never-public)). Residual risk is site terms of service, which privacy does not cure — worth a short counsel conversation before launch |
 | D7 | Analytics: may import events carry an allowlisted source domain? | Taxonomy forbids user-typed URLs today | Ship without domain; revisit with an explicit allowlist if the metric proves necessary |
-| D8 | Quota / entitlement: is URL import free, metered, or paid? | Cost control for Tier 3 | Free with a low per-day cap in beta; revisit with `EntitlementPort` (meters are deliberately TBD) |
+| D8 | Quota / entitlement: is URL import free, metered, or paid? | Cost control for Tier 3 — and the first feature that forces a meter, since `EntitlementPort` deliberately has none | Free with a generous per-day cap plus a global budget breaker. The cap exists to bound abuse, not to monetize: organic usage costs cents |
+| D13 | Which model class, and does escalation-on-low-confidence earn its 10–80x price step? | Largest single swing in per-import cost | Start cheap-class, measure save rate, escalate only if the data justifies it |
 | D9 | Failure UX: silent paste fallback vs an explicit "this site blocks us" message | Trust and support load | Explicit and honest |
 | D10 | Scope of the first corpus (which 20–30 sites must work) | Makes "does it work?" measurable instead of vibes | Pick from the launch wedges: photography, cycling, 3d_printing, plus 10 mainstream recipe sites |
 | D11 | Is the extraction/media cache per-user or shared across users? | A shared cache undercuts the "user made the copy" posture; a per-user cache costs more fetches | Per-user, with short-lived retry caching only |
@@ -442,4 +539,5 @@ whether phases P1–P3 exist at all.
 | P2.2 | Image copy into Storage through the device capture path |
 | P3.1 | Tier 2 heuristic extractor |
 | P3.2 | Tier 3 LLM extractor behind quota |
+| P3.3 | Cost telemetry + per-user quota + global budget circuit breaker |
 | X.1 | Taxonomy update: `url_import_*` events + `process_created.source=url_import` |
