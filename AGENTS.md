@@ -30,7 +30,8 @@ Start with `docs/feature-map.md` (feature -> routes, code, port, tests) and `src
 | Sync / PowerSync | `src/adapters/powersync/README.md` (conflict policy), `src/domain/lww.ts`, `tests/lww-powersync.test.ts` |
 | Analytics event | `docs/analytics-taxonomy.md`, `src/modules/analytics/README.md` (idempotency patterns), `tests/activation-analytics.test.ts` |
 | E2E flow / testIDs | `e2e/AGENTS.md`, `e2e/README.md` |
-| Shared templates | `src/modules/shared-template/README.md`, `docs/template-sharing.md` |
+| URL → Process import (design only) | `docs/import-from-url.md` |
+| Monetization / pricing | `docs/monetization.md` |
 | Growth / marketing | `docs/marketing-plan.md`; skip all other `docs/` unless the task is growth |
 | Verify / run checks | `docs/verification.md` |
 

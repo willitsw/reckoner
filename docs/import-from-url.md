@@ -5,7 +5,7 @@ and get a Process". **Feasibility and decisions only — no implementation.**
 
 Related:
 
-- Existing import path (public snapshots): [`template-sharing.md`](./template-sharing.md)
+- Product model: private collection only (no public snapshot import path; public templates were removed).
 - Events and privacy rules: [`analytics-taxonomy.md`](./analytics-taxonomy.md),
   [`analytics-privacy.md`](./analytics-privacy.md)
 - Domain shape: [`src/domain/types.ts`](../src/domain/types.ts) (`Process`, `Step`, `MediaAsset`)
